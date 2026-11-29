@@ -1,7 +1,8 @@
 """Cost measurements for RGB, 4-band and 13-band ResNet-18 classifiers.
 
 Measures, on the local CPU:
-  - inference latency (batch 1 and batch 64) at the training input size
+  - inference latency (batch 1 and batch 64) at the training input size,
+    repeated over several rounds in rotated order (median reported)
   - multiply-accumulate operations (MACs) per image
   - parameter count and memory
   - activation memory (sum of layer outputs, batch 1, float32)
@@ -30,6 +31,7 @@ PATCH = 64            # native EuroSAT patch size (pixels)
 IMG_SIZE = 224        # model input size used in training (patches are upsampled)
 ROUTING_RATES = [0.05, 0.10, 0.20, 0.30, 0.50]
 WARMUP, RUNS_B1, RUNS_B64 = 10, 50, 5
+ROUNDS = 3            # timing rounds; band sets are measured in a rotated order each round
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "cost")
 
 
@@ -120,13 +122,27 @@ def processing_units(bands, width=PATCH, height=PATCH):
 def main():
     torch.manual_seed(0)
     os.makedirs(OUT_DIR, exist_ok=True)
+    names = list(BAND_SETS)
+    models = {n: ResNet18(BAND_SETS[n]).eval() for n in names}
+    timings = {n: {"b1": [], "b64": []} for n in names}
+    for rnd in range(ROUNDS):
+        order = names[rnd % len(names):] + names[:rnd % len(names)]
+        for name in order:
+            chans = BAND_SETS[name]
+            timings[name]["b1"].append(time_inference(models[name], chans, 1, RUNS_B1)[0])
+            timings[name]["b64"].append(time_inference(models[name], chans, 64, RUNS_B64)[1])
+        print(f"timing round {rnd + 1}/{ROUNDS} done (order: {', '.join(order)})")
+
+    def median(v):
+        v = sorted(v)
+        return v[len(v) // 2]
+
     rows = []
-    for name, chans in BAND_SETS.items():
-        model = ResNet18(chans).eval()
+    for name in names:
+        chans, model = BAND_SETS[name], models[name]
         macs, act = count_macs_and_activations(model, chans)
         params = sum(p.numel() for p in model.parameters())
-        b1_ms, _ = time_inference(model, chans, 1, RUNS_B1)
-        b64_ms, b64_per_img = time_inference(model, chans, 64, RUNS_B64)
+        b1_ms, b64_per_img = median(timings[name]["b1"]), median(timings[name]["b64"])
         rows.append({
             "band_set": name, "bands": chans,
             "gmacs_per_image": macs / 1e9,
@@ -134,7 +150,11 @@ def main():
             "param_memory_mb": params * 4 / 1e6,
             "activation_memory_mb_b1": act / 1e6,
             "latency_ms_batch1": b1_ms,
+            "latency_ms_batch1_min": min(timings[name]["b1"]),
+            "latency_ms_batch1_max": max(timings[name]["b1"]),
             "latency_ms_per_image_batch64": b64_per_img,
+            "latency_ms_per_image_batch64_min": min(timings[name]["b64"]),
+            "latency_ms_per_image_batch64_max": max(timings[name]["b64"]),
             "storage_bytes_per_patch_uint16": chans * PATCH * PATCH * 2,
             "pu_per_patch": processing_units(chans),
             "pu_per_1000_patches": 1000 * processing_units(chans),
@@ -172,6 +192,7 @@ def main():
         "platform": platform.platform(), "processor": platform.processor(), "python": platform.python_version(),
         "torch": torch.__version__, "torch_threads": torch.get_num_threads(),
         "input_size": IMG_SIZE, "patch_size": PATCH, "runs_batch1": RUNS_B1, "runs_batch64": RUNS_B64,
+        "timing_rounds": ROUNDS, "timing_statistic": "median over rounds of per-round median",
         "pu_definition": "Copernicus Sentinel Hub: (w*h/512^2) * (bands/3), 16-bit output",
     }
     with open(os.path.join(OUT_DIR, "system_info.json"), "w", encoding="utf-8") as f:
