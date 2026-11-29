@@ -8,5 +8,7 @@
  "patch_size": 64,
  "runs_batch1": 50,
  "runs_batch64": 5,
+ "timing_rounds": 3,
+ "timing_statistic": "median over rounds of per-round median",
  "pu_definition": "Copernicus Sentinel Hub: (w*h/512^2) * (bands/3), 16-bit output"
 }
