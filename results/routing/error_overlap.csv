@@ -1,0 +1,13 @@
+split,seed,second,both_correct,only_rgb_correct,only_second_correct,both_wrong,n
+random,42,13band,3983,13,36,18,4050
+random,42,4band,3982,14,31,23,4050
+random,43,13band,3978,12,45,15,4050
+random,43,4band,3977,13,39,21,4050
+random,44,13band,3977,12,44,17,4050
+random,44,4band,3976,13,37,24,4050
+westeast,42,13band,3784,52,141,73,4050
+westeast,42,4band,3769,67,118,96,4050
+westeast,43,13band,3776,60,130,84,4050
+westeast,43,4band,3777,59,118,96,4050
+westeast,44,13band,3789,47,139,75,4050
+westeast,44,4band,3771,65,116,98,4050
