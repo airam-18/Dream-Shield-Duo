@@ -1,0 +1,7 @@
+split,bands,runs,acc_mean,acc_std,f1_mean
+random,13band,3,0.9928,0.0005,0.9926
+random,4band,3,0.9911,0.0004,0.9906
+random,rgb,3,0.9856,0.0009,0.985
+westeast,13band,3,0.9678,0.0029,0.9654
+westeast,4band,3,0.9604,0.0011,0.9584
+westeast,rgb,3,0.9472,0.0,0.945
