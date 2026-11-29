@@ -1,0 +1,12 @@
+{
+ "platform": "Windows-11-10.0.26300-SP0",
+ "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+ "python": "3.14.6",
+ "torch": "2.15.0+cpu",
+ "torch_threads": 10,
+ "input_size": 224,
+ "patch_size": 64,
+ "runs_batch1": 50,
+ "runs_batch64": 5,
+ "pu_definition": "Copernicus Sentinel Hub: (w*h/512^2) * (bands/3), 16-bit output"
+}
