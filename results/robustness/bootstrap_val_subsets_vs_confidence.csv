@@ -1,0 +1,25 @@
+second,rule,rate,acc_diff_pp,ci_low_pp,ci_high_pp,significant
+13band,learned (full),0.05,0.222,0.041,0.395,True
+13band,learned (full),0.1,0.362,0.181,0.551,True
+13band,learned (full),0.2,0.28,0.107,0.453,True
+13band,learned (full),0.3,0.222,0.074,0.379,True
+13band,learned (west half),0.05,0.123,-0.049,0.305,False
+13band,learned (west half),0.1,0.123,-0.058,0.305,False
+13band,learned (west half),0.2,0.0,-0.198,0.189,False
+13band,learned (west half),0.3,0.132,-0.058,0.313,False
+13band,learned (east half),0.05,0.313,0.115,0.519,True
+13band,learned (east half),0.1,0.362,0.173,0.56,True
+13band,learned (east half),0.2,0.23,0.066,0.412,True
+13band,learned (east half),0.3,0.222,0.082,0.379,True
+4band,learned (full),0.05,0.288,0.107,0.486,True
+4band,learned (full),0.1,0.296,0.123,0.486,True
+4band,learned (full),0.2,0.091,-0.033,0.239,False
+4band,learned (full),0.3,0.14,0.008,0.28,True
+4band,learned (west half),0.05,0.206,0.033,0.387,True
+4band,learned (west half),0.1,0.123,-0.025,0.28,False
+4band,learned (west half),0.2,0.008,-0.165,0.206,False
+4band,learned (west half),0.3,0.148,-0.025,0.329,False
+4band,learned (east half),0.05,0.305,0.123,0.486,True
+4band,learned (east half),0.1,0.313,0.148,0.494,True
+4band,learned (east half),0.2,0.091,-0.049,0.23,False
+4band,learned (east half),0.3,0.132,0.008,0.272,True
