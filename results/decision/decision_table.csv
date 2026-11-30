@@ -1,0 +1,25 @@
+profile,region,min_recall,recommendation,data_cost_vs_13band,accuracy_mean,note
+Water and forest,familiar,0.95,rgb,0.231,0.9856,meets all targets
+Water and forest,familiar,0.97,rgb,0.231,0.9856,meets all targets
+Water and forest,familiar,0.99,"rgb -> 4band (confidence, 20%)",0.246,0.9913,meets all targets
+Water and forest,new,0.95,"rgb -> 4band (learned, 5%)",0.235,0.9574,meets all targets
+Water and forest,new,0.97,4band,0.308,0.9604,meets all targets
+Water and forest,new,0.99,not achievable,,,no configuration meets the targets; best achievable recall: {'River': 0.9733333333333334}
+Agriculture,familiar,0.95,"rgb -> 4band (confidence, 5%)",0.235,0.9912,meets all targets
+Agriculture,familiar,0.97,"rgb -> 4band (confidence, 10%)",0.238,0.9912,meets all targets
+Agriculture,familiar,0.99,not achievable,,,"no configuration meets the targets; best achievable recall: {'PermanentCrop': 0.9813333333333333, 'Pasture': 0.9866666666666667, 'HerbaceousVegetation': 0.9888888888888889}"
+Agriculture,new,0.95,not achievable,,,no configuration meets the targets; best achievable recall: {'Pasture': 0.8566666666666667}
+Agriculture,new,0.97,not achievable,,,"no configuration meets the targets; best achievable recall: {'PermanentCrop': 0.952, 'Pasture': 0.8566666666666667, 'HerbaceousVegetation': 0.9555555555555556}"
+Agriculture,new,0.99,not achievable,,,"no configuration meets the targets; best achievable recall: {'AnnualCrop': 0.9844444444444445, 'PermanentCrop': 0.952, 'Pasture': 0.8566666666666667, 'HerbaceousVegetation': 0.9555555555555556}"
+Urban and infrastructure,familiar,0.95,rgb,0.231,0.9856,meets all targets
+Urban and infrastructure,familiar,0.97,rgb,0.231,0.9856,meets all targets
+Urban and infrastructure,familiar,0.99,not achievable,,,no configuration meets the targets; best achievable recall: {'Industrial': 0.9866666666666667}
+Urban and infrastructure,new,0.95,rgb,0.231,0.9472,meets all targets
+Urban and infrastructure,new,0.97,"rgb -> 13band (learned, 5%)",0.269,0.9607,meets all targets
+Urban and infrastructure,new,0.99,not achievable,,,no configuration meets the targets; best achievable recall: {'Residential': 0.9733333333333334}
+All classes,familiar,0.95,"rgb -> 4band (confidence, 5%)",0.235,0.9912,meets all targets
+All classes,familiar,0.97,"rgb -> 4band (confidence, 10%)",0.238,0.9912,meets all targets
+All classes,familiar,0.99,not achievable,,,"no configuration meets the targets; best achievable recall: {'HerbaceousVegetation': 0.9888888888888889, 'Industrial': 0.9866666666666667, 'Pasture': 0.9866666666666667, 'PermanentCrop': 0.9813333333333333}"
+All classes,new,0.95,not achievable,,,no configuration meets the targets; best achievable recall: {'Pasture': 0.8566666666666667}
+All classes,new,0.97,not achievable,,,"no configuration meets the targets; best achievable recall: {'HerbaceousVegetation': 0.9555555555555556, 'Pasture': 0.8566666666666667, 'PermanentCrop': 0.952}"
+All classes,new,0.99,not achievable,,,"no configuration meets the targets; best achievable recall: {'AnnualCrop': 0.9844444444444445, 'HerbaceousVegetation': 0.9555555555555556, 'Pasture': 0.8566666666666667, 'PermanentCrop': 0.952, 'Residential': 0.9733333333333334, 'River': 0.9733333333333334}"
