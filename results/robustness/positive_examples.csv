@@ -1,0 +1,19 @@
+second,seed,subset,positive_examples
+13band,42,full,118
+13band,42,west half,48
+13band,42,east half,70
+13band,43,full,98
+13band,43,west half,32
+13band,43,east half,66
+13band,44,full,117
+13band,44,west half,46
+13band,44,east half,71
+4band,42,full,110
+4band,42,west half,42
+4band,42,east half,68
+4band,43,full,105
+4band,43,west half,43
+4band,43,east half,62
+4band,44,full,100
+4band,44,west half,42
+4band,44,east half,58
