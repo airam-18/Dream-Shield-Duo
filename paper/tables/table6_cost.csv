@@ -1,0 +1,4 @@
+band_set,bands,gmacs_per_image,params_millions,storage_bytes_per_patch_uint16,pu_per_1000_patches,latency_ms_per_image_batch64,latency_ms_per_image_batch64_min,latency_ms_per_image_batch64_max
+rgb,3,1.814,11.182,24576,15.625,22.658,17.498,28.965
+4band,4,1.853,11.185,32768,20.833,23.474,18.394,29.576
+13band,13,2.207,11.213,106496,67.708,22.402,22.214,35.778

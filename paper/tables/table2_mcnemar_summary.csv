@@ -1,0 +1,7 @@
+split,comparison,only_first_correct,only_second_correct,seeds_p_below_0_05,max_p
+random,13-band vs 4-band,19.3333,12.3333,0,0.3771
+random,13-band vs RGB,41.6667,12.3333,3,0.0014
+random,4-band vs RGB,35.6667,13.3333,3,0.0161
+westeast,13-band vs 4-band,85.3333,55.3333,2,0.4064
+westeast,13-band vs RGB,136.6667,53.0,3,0.0
+westeast,4-band vs RGB,117.3333,63.6667,3,0.0002

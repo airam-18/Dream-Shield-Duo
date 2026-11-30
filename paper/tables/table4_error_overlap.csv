@@ -1,0 +1,5 @@
+split,second,both_correct,only_rgb_correct,only_second_correct,both_wrong
+random,13band,3979.3,12.3,41.7,16.7
+random,4band,3978.3,13.3,35.7,22.7
+westeast,13band,3783.0,53.0,136.7,77.3
+westeast,4band,3772.3,63.7,117.3,96.7

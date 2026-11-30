@@ -1,0 +1,7 @@
+split,bands,accuracy_mean_pct,accuracy_sd_pct,macro_f1_mean_pct,macro_f1_sd_pct,errors_mean
+random,RGB,98.56,0.09,98.5,0.09,58.33
+random,4-band,99.11,0.04,99.06,0.04,36.0
+random,13-band,99.28,0.05,99.26,0.05,29.0
+westeast,RGB,94.72,0.0,94.5,0.03,214.0
+westeast,4-band,96.04,0.11,95.84,0.12,160.33
+westeast,13-band,96.78,0.29,96.54,0.34,130.33
