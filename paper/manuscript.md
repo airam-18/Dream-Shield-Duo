@@ -174,7 +174,8 @@ realized routing fraction may differ under distribution shift.
 
 The case study uses the 27,000 EuroSAT all-band image patches, each represented
 as a 64 by 64 pixel patch and assigned to one of ten classes. We evaluate two
-70/15/15 train/validation/test partitions, repeated with seeds 42, 43 and 44:
+fixed 70/15/15 train/validation/test partitions. Each configuration is trained
+three times (seeds 42, 43 and 44) on the same fixed partitions:
 
 1. **Random split:** a stratified random partition.
 2. **West-to-east split:** within each class, samples are ordered by longitude;
