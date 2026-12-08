@@ -326,6 +326,15 @@ the random split, but the west-to-east results remain substantially lower
 overall. The SD column is across-seed variability only; it does not express
 uncertainty over independent geographic regions.
 
+McNemar tests on the paired test-set predictions show that both the 4-band
+and 13-band models are significantly more accurate than RGB in every seed on
+both splits (p < 0.05). The 13-band versus 4-band difference, however, is not
+significant in any seed on the random split (largest p = 0.38) and is
+significant in two of three seeds on the west-to-east split. Most of the
+benefit of the additional bands is therefore already captured by adding the
+near-infrared band. The per-seed tests are in
+`paper/tables/table2_mcnemar.csv`.
+
 ![Mean accuracy by spectral-band configuration and split](figures/fig1_accuracy_by_bands.png)
 
 ### 4.2 Reliability constraints and adaptive routing
@@ -339,8 +348,13 @@ constraint.
 On the familiar/random evaluation, a confidence-routed RGB-to-four-band
 configuration with a 5% routing rate achieves 99.12% mean accuracy at 23.5%
 of the always-13-band estimated PU cost (15.885 versus 67.708 PU per 1,000
-patches). This is one tested operating point, not evidence that the strategy
-meets the same reliability target in a new region. The repository's decision
+patches). Routing the same 5% of patches to the 13-band model instead
+gives 99.28% mean accuracy, equal to always using all 13 bands, at 26.9% of
+the always-13-band PU cost. On this split, the learned rules never
+significantly outperform confidence routing: paired bootstrap differences
+between learned and confidence routing lie between -0.07 and +0.03
+percentage points. These are tested operating points, not evidence that the
+strategy meets the same reliability target in a new region. The repository's decision
 tables and routing outputs provide additional configurations and results.
 
 The paired test-set comparisons quantify when the additional bands are useful.
@@ -381,9 +395,27 @@ Diff-Prob, class-prior, random, and oracle routing operating points.
 
 The familiar 5% confidence-routed four-band result does not outperform every
 other random-split configuration, but it provides a concrete low-cost routing
-example. In the west-to-east case, a learned route to 13 bands at 10% reaches
-approximately the 13-band baseline accuracy at 30.8% of its analytical PU
-cost, while 20% routing reaches 97.17% mean accuracy.
+example. In the west-to-east case, the learned Diff-01 rule significantly
+outperforms confidence routing to 13 bands at every tested rate (+0.22 to
++0.36 percentage points, paired bootstrap 95% intervals excluding zero). A
+learned route to 13 bands at 10% reaches approximately the 13-band baseline
+accuracy at 30.8% of its analytical PU cost, while 20% routing reaches 97.17%
+mean accuracy. The learned west-to-east rows use a rule fitted on the full
+validation set, which includes patches close to the test region.
+
+The robustness check shows that this advantage depends on where the rule's
+fitting data come from. When Diff-01 is refitted only on the western half of
+the validation patches, farthest from the test region, its advantage over
+confidence routing to 13 bands is no longer significant at any rate (+0.00 to
++0.13 percentage points, all intervals including zero), and its AUROC for
+identifying patches that gain from the extra bands falls to 0.890, below
+confidence routing (0.920). Refitted on the eastern half, the advantage
+remains significant at every rate (+0.22 to +0.36 percentage points). Rules
+fitted on random halves of the same size, averaged over 20 draws, stay close
+to the full rule (96.78% versus 96.81% at a 10% rate), so the drop is not
+explained by the smaller fitting set alone. The 96.81% and 97.17% operating
+points should therefore not be expected in a region with no fitting data near
+it; there, confidence routing is the safer choice.
 
 ### 4.3 Cost dimensions
 
