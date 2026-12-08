@@ -1,8 +1,31 @@
 # Paper resources
 
-This directory is the editable home for the Dream-Shield-Duo paper draft. The
-manuscript is in [`manuscript.md`](manuscript.md); the project files linked
-below remain the authoritative source for experimental methods and results.
+This directory is the editable home for the Dream-Shield-Duo paper draft.
+[`manuscript.md`](manuscript.md) is the source-of-truth content draft,
+[`main.tex`](main.tex) is the fully typeset two-column LaTeX version, and
+[`build_paper.py`](build_paper.py) generates two-column PDF and DOCX reading
+copies. The layout follows the supplied paper's centered title and author
+block, full-width abstract and keywords, two-column body, numbered sections,
+figures, tables, and references without borrowing its event branding or
+unprovided author affiliations. The project files linked below remain
+authoritative for experimental methods and results.
+
+## Formats
+
+```bash
+cd paper
+python -m pip install -r requirements.txt
+python build_paper.py
+```
+
+The build script writes `final_paper.pdf` and
+`final_paper.docx`. The PDF renders display equations with
+Matplotlib's mathematical typesetting; the DOCX retains readable text
+expressions. `main.tex` remains the fully typeset, numbered LaTeX source.
+To compile it from this directory, run `pdflatex main.tex`, `bibtex main`,
+then `pdflatex main.tex` twice. The formatter does not recompute experiment
+results. Affiliation details should be added only after the authors confirm
+them.
 
 ## Authorship and status
 
@@ -71,6 +94,13 @@ CSV results and must not be quoted as measured findings.
 - The repository does not contain independent geographic test data. The
   per-class west-to-east EuroSAT split is only an internal geographic-shift
   proxy.
+- The committed feasibility table applies constraints to worst-seed metrics
+  from the benchmark test splits. Its recommendations are descriptive for
+  these splits, not unbiased deployment-selection estimates; deployment
+  selection should use validation data and preserve an untouched test set.
+- The routing notebook fixes the requested test routing fraction by ranking
+  the test-set scores. For deployment, calibrate a fixed threshold on
+  validation data and report the resulting realized test routing fraction.
 - The earlier draft citation list included “Wang et al. (2023)” and “Friedman
   (2001)” without enough source information in this checkout to verify their
   intended works. They are not fabricated in the bibliography; restore them
