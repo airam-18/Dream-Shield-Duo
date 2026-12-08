@@ -1,3 +1,4 @@
+
 ## Source of truth
 
 | Material | Authoritative source | Use |
@@ -38,6 +39,8 @@ CSV results and must not be quoted as measured findings.
 | [`tables/table4_error_overlap.csv`](tables/table4_error_overlap.csv) | Error overlap between band configurations |
 | [`tables/table5_routing.csv`](tables/table5_routing.csv) | Routing strategy results |
 | [`tables/table6_cost.csv`](tables/table6_cost.csv) | Model compute, storage and PU estimates |
+| [`tables/table7_pairwise_band_gains.csv`](tables/table7_pairwise_band_gains.csv) | Paired accuracy gains and disagreement counts between RGB, 4-band and 13-band |
+| [`tables/table8_operating_recommendations.csv`](tables/table8_operating_recommendations.csv) | Reproduced all-class operating recommendations by split and recall target |
 
 ## Interpretation and caveats
 
@@ -53,10 +56,13 @@ CSV results and must not be quoted as measured findings.
 - The repository does not contain independent geographic test data. The
   per-class west-to-east EuroSAT split is only an internal geographic-shift
   proxy.
-- The earlier draft citation list included “Wang et al. (2023)” and “Friedman
-  (2001)” without enough source information in this checkout to verify their
-  intended works. They are not fabricated in the bibliography; restore them
-  only after confirming the exact publications and their relevance.
+- The committed feasibility table applies constraints to worst-seed metrics
+  from the benchmark test splits. Its recommendations are descriptive for
+  these splits, not unbiased deployment-selection estimates; deployment
+  selection should use validation data and preserve an untouched test set.
+- The routing notebook fixes the requested test routing fraction by ranking
+  the test-set scores. For deployment, calibrate a fixed threshold on
+  validation data and report the resulting realized test routing fraction.
 - The separate summer-project repository may be mentioned only as optional
   motivation, not as the empirical source for this study:
   [Land-cover-classification-ROSPIN-Summer-School](https://github.com/DariusSasarman/Land-cover-classification-ROSPIN-Summer-School).

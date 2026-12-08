@@ -1,0 +1,7 @@
+split,comparison,mean_accuracy_gain_pp,minimum_seed_gain_pp,maximum_seed_gain_pp,only_first_correct,only_second_correct
+random,4-band vs RGB,0.55,0.42,0.64,107,40
+random,13-band vs RGB,0.72,0.57,0.81,125,37
+random,13-band vs 4-band,0.17,0.15,0.20,58,37
+westeast,4-band vs RGB,1.33,1.26,1.46,352,191
+westeast,13-band vs RGB,2.07,1.73,2.27,410,159
+westeast,13-band vs 4-band,0.74,0.27,1.01,256,166
