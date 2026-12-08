@@ -280,11 +280,11 @@ P(b;W,H)=\frac{WH}{512^2}\frac{b}{3}.
 \]
 For an RGB-first pipeline, RGB is requested for every patch and only the
 additional \(b-3\) bands are requested for routed patches. Its expected
-data-cost ratio to always requesting all 13 bands is therefore
+data cost per patch is therefore
 \[
-C_{\mathrm{PU}}(r,b)=P(3;W,H)+rP(b-3;W,H),
+C_{\mathrm{PU}}(r,b)=P(3;W,H)+rP(b-3;W,H).
 \]
-The ratio to an always-13-band request is
+Its ratio to an always-13-band request is
 \[
 \rho_{\mathrm{PU}}(r,b)=
 \frac{C_{\mathrm{PU}}(r,b)}{P(13;W,H)}
@@ -469,15 +469,16 @@ committed ResNet-18 architecture under a matched TorchGeo/SSL4EO-S12
 fine-tuning recipe. It should not be generalized to EfficientNet, MobileNet,
 or ResNet-50 until those runs are completed. The repository provides
 `scripts/multimodel_benchmark.py` for that fair four-architecture,
-three-band-set, three-split-and-seed protocol; it does not fabricate
+three-band-set, two-split, three-seed protocol; it does not fabricate
 multi-model results without prediction and log files.
 
 ## Data and code availability
 
 The repository provides the notebook workflows, committed result CSVs,
 figures, and recommendation scripts needed to inspect and reproduce the
-reported summaries. Trained model weights are not indexed by this paper
-and should not be inferred to be publicly available from the repository index.
+reported summaries. The trained weights of all 18 models (three band sets,
+two splits, three seeds) are publicly available on Hugging Face at
+https://huggingface.co/alexiaherlea/eurosat-band-benchmark.
 
 ## Acknowledgments
 
