@@ -39,9 +39,9 @@ def reportlab_inline(text):
         if not token:
             continue
         if token.startswith(r"\(") and token.endswith(r"\)"):
-            math_text = plain_equation(token[2:-2])
+            math_text = inline_math_plain(token[2:-2])
             rendered.append(
-                f'<font name="Times-Italic">{html.escape(math_text)}</font>'
+                f'<font name="Times-Italic">{math_text}</font>'
             )
         elif token.startswith("**") and token.endswith("**"):
             rendered.append(f"<b>{html.escape(token[2:-2])}</b>")
@@ -179,6 +179,138 @@ def plain_equation(expression):
     expression = expression.replace("{", "").replace("}", "")
     expression = expression.replace("\\", "")
     return re.sub(r"\s+", " ", expression).strip()
+
+
+def inline_math_markup(expression):
+    """Convert short LaTeX expressions to ReportLab markup without invented notation."""
+    expression = expression.strip()
+    expression = re.sub(r"\\mathcal\{([A-Za-z])\}", r"\1", expression)
+    expression = re.sub(r"\\mathrm\{([^{}]*)\}", r"\1", expression)
+    expression = re.sub(r"\\mathbf\{([^{}]*)\}", r"\1", expression)
+    expression = re.sub(r"\\mathbb\{([^{}]*)\}", r"\1", expression)
+    expression = re.sub(r"\\operatorname\{([^{}]*)\}", r"\1", expression)
+    expression = re.sub(r"\\text\{([^{}]*)\}", r"\1", expression)
+    expression = re.sub(r"\\boldsymbol\{([^{}]*)\}", r"\1", expression)
+    expression = re.sub(r"\\hat\s*\{([^{}]*)\}", lambda m: m.group(1) + "\u0302", expression)
+    expression = re.sub(r"\\hat\s+([A-Za-z])", lambda m: m.group(1) + "\u0302", expression)
+    expression = re.sub(r"\\bar\s*\{([^{}]*)\}", lambda m: m.group(1) + "\u0305", expression)
+    expression = re.sub(r"\\bar\s+([A-Za-z])", lambda m: m.group(1) + "\u0305", expression)
+    expression = re.sub(r"\\underline\s*\{([^{}]*)\}", r"\1", expression)
+    expression = re.sub(r"\\underline\s+([A-Za-z])", r"\1", expression)
+    expression = re.sub(r"\\Delta", "Delta", expression)
+
+    expression = re.sub(
+        r"_\{([^{}]*)\}",
+        lambda match: "<sub>" + html.escape(match.group(1).strip()) + "</sub>",
+        expression,
+    )
+    expression = re.sub(
+        r"\^\{([^{}]*)\}",
+        lambda match: "<super>" + html.escape(match.group(1).strip()) + "</super>",
+        expression,
+    )
+    expression = re.sub(r"_([A-Za-z0-9])", r"<sub>\1</sub>", expression)
+    expression = re.sub(r"\^([A-Za-z0-9])", r"<super>\1</super>", expression)
+
+    replacements = (
+        (r"\{", "{"),
+        (r"\}", "}"),
+        (r"\left", ""),
+        (r"\right", ""),
+        (r"\cdot", " * "),
+        (r"\times", " x "),
+        (r"\land", " and "),
+        (r"\wedge", " and "),
+        (r"\forall", " for all "),
+        (r"\in", " in "),
+        (r"\notin", " not in "),
+        (r"\geq", " >= "),
+        (r"\leq", " <= "),
+        (r"\ge", " >= "),
+        (r"\le", " <= "),
+        (r"\approx", " approx. "),
+        (r"\sum", "sum "),
+        (r"\min", "min "),
+        (r"\max", "max "),
+        (r"\operatorname", ""),
+        (r"\,", " "),
+        (r"\;", " "),
+        (r"\tau", "tau"),
+        (r"\alpha", "alpha"),
+        (r"\rho", "rho"),
+        (r"\mathcal", ""),
+        (r"\\", " "),
+    )
+    for source, replacement in replacements:
+        expression = expression.replace(source, replacement)
+    expression = re.sub(r"\s+", " ", expression).strip()
+    return expression
+
+
+def inline_math_plain(expression):
+    expression = expression.strip()
+
+    set_data = r"\{(x_i,y_i)\}_{i=1}^{N_{e,s}}"
+    if set_data in expression:
+        expression = expression.replace(
+            set_data,
+            "{(x_i, y_i) | i = 1, ..., N(e,s)}",
+        )
+
+    expression = re.sub(r"\\mathcal\{D\}_\{([^{}]*)\}", r"D(\1)", expression)
+    expression = re.sub(r"\\mathcal\{([^{}])\}", r"\1", expression)
+    expression = re.sub(r"\\mathrm\{([^{}]*)\}", r"\1", expression)
+    expression = re.sub(r"\\mathbf\{([^{}]*)\}", r"\1", expression)
+    expression = re.sub(r"\\boldsymbol\{([^{}]*)\}", r"\1", expression)
+    expression = re.sub(r"\\hat\s*\{([^{}]*)\}", r"hat(\1)", expression)
+    expression = re.sub(r"\\hat\s+([A-Za-z])", r"hat(\1)", expression)
+    expression = re.sub(r"\\bar\s*\{([^{}]*)\}", r"mean \1", expression)
+    expression = re.sub(r"\\bar\s+([A-Za-z])", r"mean \1", expression)
+    expression = re.sub(r"\\underline\s*\{([^{}]*)\}", r"min \1", expression)
+    expression = re.sub(r"\\underline\s+([A-Za-z])", r"min \1", expression)
+
+    expression = re.sub(r"_\{([^{}]*)\}", r"(\1)", expression)
+    expression = re.sub(r"\^\{([^{}]*)\}", r" to the power of (\1)", expression)
+    expression = re.sub(r"_([A-Za-z0-9])", r"(\1)", expression)
+    expression = re.sub(r"\^([A-Za-z0-9])", r" to the power of \1", expression)
+
+    replacements = (
+        (r"\left", ""),
+        (r"\right", ""),
+        (r"\{", "{"),
+        (r"\}", "}"),
+        (r"\in", " in "),
+        (r"\notin", " not in "),
+        (r"\forall", " for all "),
+        (r"\land", " and "),
+        (r"\wedge", " and "),
+        (r"\geq", " >= "),
+        (r"\leq", " <= "),
+        (r"\ge", " >= "),
+        (r"\le", " <= "),
+        (r"\approx", " approx. "),
+        (r"\cdot", " * "),
+        (r"\times", " x "),
+        (r"\sum", "sum "),
+        (r"\min", "min "),
+        (r"\max", "max "),
+        (r"\tau", "tau"),
+        (r"\alpha", "alpha"),
+        (r"\rho", "rho"),
+        (r"\Delta", "Delta"),
+        (r"\,", " "),
+        (r"\;", " "),
+        (r"\ ", " "),
+        (r"\mathbb", ""),
+        (r"\mathcal", ""),
+        (r"\operatorname", ""),
+        (r"\\", " "),
+    )
+    for source, replacement in replacements:
+        expression = expression.replace(source, replacement)
+
+    expression = expression.replace("  ", " ").strip()
+    return html.escape(expression, quote=False)
 
 
 def parse_markdown():
@@ -352,6 +484,23 @@ def build_docx(blocks):
         image_data.seek(0)
         return image_data, width_inches
 
+    def add_docx_inline(paragraph, text):
+        token_pattern = re.compile(r"(\\\(.*?\\\)|\*\*.*?\*\*|`.*?`)")
+        for token in token_pattern.split(text):
+            if not token:
+                continue
+            if token.startswith(r"\(") and token.endswith(r"\)"):
+                math_image, width_inches = render_docx_math(token[2:-2])
+                max_width = 1.8 if columns_enabled else 3.6
+                paragraph.add_run().add_picture(
+                    math_image,
+                    width=Inches(min(width_inches, max_width)),
+                )
+            else:
+                plain = clean_inline(token)
+                if plain:
+                    paragraph.add_run(plain)
+
     columns_enabled = False
     equation_number = 0
     for block in blocks:
@@ -397,7 +546,8 @@ def build_docx(blocks):
         elif kind == "h2":
             document.add_heading(block[1], level=2)
         elif kind == "paragraph":
-            para = document.add_paragraph(clean_inline(block[1]))
+            para = document.add_paragraph()
+            add_docx_inline(para, block[1])
             if block[1].startswith("**"):
                 para.alignment = WD_ALIGN_PARAGRAPH.CENTER
         elif kind == "equation":
