@@ -1,7 +1,7 @@
 # Paper resources
 
-This directory is the editable home for the Dream-Shield-Duo paper draft.
-[`manuscript.md`](manuscript.md) is the source-of-truth content draft,
+This directory is the editable home for the Dream-Shield-Duo paper.
+[`manuscript.md`](manuscript.md) is the source-of-truth manuscript,
 [`main.tex`](main.tex) is the fully typeset two-column LaTeX version, and
 [`build_paper.py`](build_paper.py) generates two-column PDF and DOCX reading
 copies. The layout follows the supplied paper's centered title and author
@@ -33,7 +33,7 @@ The manuscript author line is **Herlea Alexia-Ioana and Mociar Maria**. No
 affiliations are listed yet. No AI assistant is listed as an author,
 contributor, or acknowledger.
 
-This is a working research draft, not a submission-ready paper. The numerical
+This is a research manuscript prepared for review. The numerical
 summary below is transcribed from committed repository results. Citations marked
 as pending need source details before a final submission. Results are limited to
 the reported EuroSAT experiments; the west/east split is an internal proxy, not
@@ -101,10 +101,6 @@ CSV results and must not be quoted as measured findings.
 - The routing notebook fixes the requested test routing fraction by ranking
   the test-set scores. For deployment, calibrate a fixed threshold on
   validation data and report the resulting realized test routing fraction.
-- The earlier draft citation list included “Wang et al. (2023)” and “Friedman
-  (2001)” without enough source information in this checkout to verify their
-  intended works. They are not fabricated in the bibliography; restore them
-  only after confirming the exact publications and their relevance.
 - The separate summer-project repository may be mentioned only as optional
   motivation, not as the empirical source for this study:
   [Land-cover-classification-ROSPIN-Summer-School](https://github.com/DariusSasarman/Land-cover-classification-ROSPIN-Summer-School).

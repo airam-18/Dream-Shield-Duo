@@ -1,4 +1,4 @@
-"""Build publication-style PDF and DOCX copies of the Markdown paper draft."""
+"""Build publication-style PDF and DOCX copies of the Markdown manuscript."""
 
 from pathlib import Path
 import html
@@ -286,6 +286,10 @@ def build_docx(blocks):
     from docx.enum.text import WD_ALIGN_PARAGRAPH
     from docx.enum.section import WD_SECTION
     from docx.shared import Inches, Pt
+    from io import BytesIO
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+    from PIL import Image as PILImage
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
 
@@ -315,6 +319,38 @@ def build_docx(blocks):
     field = OxmlElement("w:fldSimple")
     field.set(qn("w:instr"), "PAGE")
     run._r.addnext(field)
+
+    def render_docx_math(latex_source):
+        image_data = BytesIO()
+        figure = Figure(figsize=(8, 1.0), dpi=300)
+        figure.patch.set_alpha(0)
+        canvas = FigureCanvasAgg(figure)
+        artist = figure.text(
+            0.5,
+            0.5,
+            f"${latex_source.strip()}$",
+            ha="center",
+            va="center",
+            fontsize=11.5,
+            fontfamily="STIXGeneral",
+        )
+        canvas.draw()
+        bounds = artist.get_window_extent(renderer=canvas.get_renderer())
+        bounds = bounds.expanded(1.08, 1.35)
+        bounds_inches = bounds.transformed(figure.dpi_scale_trans.inverted())
+        figure.savefig(
+            image_data,
+            format="png",
+            dpi=300,
+            bbox_inches=bounds_inches,
+            pad_inches=0.01,
+            transparent=True,
+        )
+        image_data.seek(0)
+        with PILImage.open(image_data) as rendered:
+            width_inches = rendered.width / 300
+        image_data.seek(0)
+        return image_data, width_inches
 
     columns_enabled = False
     equation_number = 0
@@ -368,9 +404,13 @@ def build_docx(blocks):
             equation_number += 1
             para = document.add_paragraph()
             para.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            run = para.add_run(f"{block[1]}  ({equation_number})")
-            run.font.name = "Cambria Math"
-            run.font.size = Pt(10)
+            math_image, width_inches = render_docx_math(block[2])
+            max_width = 3.15 if columns_enabled else 6.15
+            para.add_run().add_picture(
+                math_image,
+                width=Inches(min(width_inches, max_width)),
+            )
+            para.add_run(f"  ({equation_number})")
         elif kind in ("bullets", "numbered"):
             style = "List Bullet" if kind == "bullets" else "List Number"
             for item in block[1]:
@@ -487,8 +527,8 @@ def build_pdf(blocks):
         "PaperBody",
         parent=styles["BodyText"],
         fontName="Times-Roman",
-        fontSize=8.7,
-        leading=10.6,
+        fontSize=9.1,
+        leading=11.0,
         alignment=TA_JUSTIFY,
         firstLineIndent=8,
         spaceAfter=4,
@@ -554,7 +594,11 @@ def build_pdf(blocks):
 
     def render_math(latex_source):
         dpi = 300
-        figure = Figure(figsize=(10, 1), dpi=dpi)
+        import matplotlib as mpl
+        mpl.rcParams["mathtext.fontset"] = "stix"
+        mpl.rcParams["font.family"] = "STIXGeneral"
+        figure = Figure(figsize=(8.5, 1), dpi=dpi)
+        figure.patch.set_alpha(0)
         canvas = FigureCanvasAgg(figure)
         artist = figure.text(
             0.5,
@@ -562,7 +606,7 @@ def build_pdf(blocks):
             f"${latex_source.strip()}$",
             ha="center",
             va="center",
-            fontsize=10.5,
+            fontsize=11.0,
         )
         canvas.draw()
         bounds = artist.get_window_extent(renderer=canvas.get_renderer())
