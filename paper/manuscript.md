@@ -348,8 +348,13 @@ constraint.
 On the familiar/random evaluation, a confidence-routed RGB-to-four-band
 configuration with a 5% routing rate achieves 99.12% mean accuracy at 23.5%
 of the always-13-band estimated PU cost (15.885 versus 67.708 PU per 1,000
-patches). This is one tested operating point, not evidence that the strategy
-meets the same reliability target in a new region. The repository's decision
+patches). Routing the same 5% of patches to the 13-band model instead
+gives 99.28% mean accuracy, equal to always using all 13 bands, at 26.9% of
+the always-13-band PU cost. On this split, the learned rules never
+significantly outperform confidence routing: paired bootstrap differences
+between learned and confidence routing lie between -0.07 and +0.03
+percentage points. These are tested operating points, not evidence that the
+strategy meets the same reliability target in a new region. The repository's decision
 tables and routing outputs provide additional configurations and results.
 
 The paired test-set comparisons quantify when the additional bands are useful.
