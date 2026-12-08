@@ -1,0 +1,94 @@
+import csv
+import math
+import re
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def read_csv(relative_path):
+    with (ROOT / relative_path).open("r", encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+class PaperEvidenceTests(unittest.TestCase):
+    def test_accuracy_summary_is_reproducible(self):
+        rows = {}
+        for row in read_csv("results/results_summary.csv"):
+            rows.setdefault(row["split"], {})[row["bands"]] = row
+
+        random_13 = rows["random"]["13band"]
+        east_13 = rows["westeast"]["13band"]
+        east_pasture = read_csv("results/decision/decision_table.csv")
+
+        self.assertAlmostEqual(float(random_13["acc_mean"]), 0.9928)
+        self.assertAlmostEqual(float(random_13["f1_mean"]), 0.9926)
+        self.assertAlmostEqual(float(east_13["acc_mean"]), 0.9678)
+
+        pasture_row = next(
+            row
+            for row in east_pasture
+            if row["profile"] == "Agriculture"
+            and row["region"] == "new"
+            and row["min_recall"] == "0.95"
+        )
+        self.assertIn("Pasture", pasture_row["note"])
+        self.assertIn("0.8566666666666667", pasture_row["note"])
+
+    def test_cost_columns_match_processing_unit_formula(self):
+        rows = read_csv("results/cost/cost_single_models.csv")
+        costs = {int(row["bands"]): row for row in rows}
+
+        for bands, row in costs.items():
+            analytical = (64 * 64 / (512 * 512)) * (bands / 3)
+            reported = float(row["pu_per_patch"])
+            self.assertAlmostEqual(reported, analytical, places=6)
+
+        self.assertAlmostEqual(float(costs[3]["pu_per_1000_patches"]), 15.625)
+        self.assertAlmostEqual(float(costs[4]["pu_per_1000_patches"]), 20.8333, places=4)
+        self.assertAlmostEqual(float(costs[13]["pu_per_1000_patches"]), 67.7083, places=4)
+
+    def test_routed_four_band_operating_point_is_present(self):
+        routing_rows = read_csv("results/routing/routing_summary.csv")
+        row = next(
+            row
+            for row in routing_rows
+            if row["split"] == "random"
+            and row["second"] == "4band"
+            and row["rule"] == "confidence_maxprob"
+        )
+        self.assertEqual(row["0.05"], "99.12 ± 0.05")
+
+        all_costs = read_csv("results/cost/cost_single_models.csv")
+        four_band_pu = float(next(row for row in all_costs if row["bands"] == "4")["pu_per_1000_patches"])
+        thirteen_band_pu = float(next(row for row in all_costs if row["bands"] == "13")["pu_per_1000_patches"])
+        routed_pu = 15.625 + 0.05 * (four_band_pu - 15.625)
+        relative = routed_pu / thirteen_band_pu
+        self.assertAlmostEqual(relative, 0.235, places=3)
+
+    def test_prediction_artifacts_exist_for_all_benchmark_runs(self):
+        for split in ("random", "westeast"):
+            for bands in ("rgb", "4band", "13band"):
+                for seed in ("42", "43", "44"):
+                    run = ROOT / "results" / "runs" / f"{split}_{bands}_seed{seed}"
+                    self.assertTrue((run / "test_predictions.npz").is_file())
+                    self.assertTrue((run / "log.json").is_file())
+
+    def test_manuscript_has_no_bad_inline_power_notation(self):
+        manuscript = (ROOT / "paper" / "manuscript.md").read_text(encoding="utf-8")
+        self.assertNotIn("i=1^N", manuscript)
+        self.assertNotIn("D_e,s=[", manuscript.replace(" ", ""))
+        self.assertIn(r"\mathcal{D}_{e,s}", manuscript)
+        self.assertIn("(x_i,y_i)", manuscript)
+
+    def test_pdf_and_docx_final_outputs_exist(self):
+        pdf = ROOT / "paper" / "final_paper.pdf"
+        docx = ROOT / "paper" / "final_paper.docx"
+        self.assertGreater(pdf.stat().st_size, 100_000)
+        self.assertGreater(docx.stat().st_size, 100_000)
+
+
+if __name__ == "__main__":
+    unittest.main()

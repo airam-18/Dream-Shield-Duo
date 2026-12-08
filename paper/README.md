@@ -18,6 +18,21 @@ python -m pip install -r requirements.txt
 python build_paper.py
 ```
 
+## Verification and evidence
+
+Run the repository's evidence tests with:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The tests verify the key reported accuracy, routing, processing-unit and
+model-cost values against committed CSV outputs and confirm that every
+benchmark run has prediction and log artifacts. They also check that the
+final PDF and DOCX deliverables exist. These tests do not regenerate trained
+models or claim external validation; the source data remain committed under
+`results/` and the linked benchmark notebooks.
+
 The build script writes `final_paper.pdf` and
 `final_paper.docx`. The PDF renders display equations with
 Matplotlib's mathematical typesetting; the DOCX retains readable text
