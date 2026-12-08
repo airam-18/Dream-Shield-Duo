@@ -1,21 +1,3 @@
-# Paper resources
-
-This directory is the editable home for the Dream-Shield-Duo paper draft. The
-manuscript is in [`manuscript.md`](manuscript.md); the project files linked
-below remain the authoritative source for experimental methods and results.
-
-## Authorship and status
-
-The manuscript author line is **Herlea Alexia-Ioana and Mociar Maria**. No
-affiliations are listed yet. No AI assistant is listed as an author,
-contributor, or acknowledger.
-
-This is a working research draft, not a submission-ready paper. The numerical
-summary below is transcribed from committed repository results. Citations marked
-as pending need source details before a final submission. Results are limited to
-the reported EuroSAT experiments; the west/east split is an internal proxy, not
-independent external geographic validation.
-
 ## Source of truth
 
 | Material | Authoritative source | Use |
