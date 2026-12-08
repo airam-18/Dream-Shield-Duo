@@ -13,7 +13,8 @@ that a configuration meets project-defined performance and robustness
 constraints; then compare feasible configurations across measured cost
 dimensions. If a single recommendation is necessary, any scalar trade-off
 should use declared weights and sensitivity analysis. We distinguish this
-general framework from the narrower decision rule currently implemented in the
+general framework from the narrower decision rule currently implemented in
+the
 Dream-Shield-Duo repository.
 
 As an empirical case study, we compare RGB, four-band, and 13-band ResNet-18
@@ -74,7 +75,7 @@ We propose a general reliability-first decision framework. A project first
 defines acceptable performance and robustness constraints. Configurations
 that fail those constraints are excluded. Feasible candidates are then
 compared on a Pareto frontier of measured cost dimensions, without assuming
-that unlike costs can be collapsed into one number. If one option must be
+that dissimilar costs can be collapsed into one number. If one option must be
 selected, the decision-maker declares the weights used to combine costs and
 checks whether the recommendation is sensitive to those weights.
 
@@ -449,12 +450,12 @@ target-region labels needed to stabilize a learned routing rule remains open.
 
 The repository provides the notebook workflows, committed result CSVs,
 figures, and recommendation scripts needed to inspect and reproduce the
-reported summaries. Trained model weights are not indexed by this paper draft
+reported summaries. Trained model weights are not indexed by this paper
 and should not be inferred to be publicly available from the repository index.
 
 ## Acknowledgments
 
-No acknowledgments are included in this draft.
+No acknowledgments are included.
 
 ## References
 
@@ -471,9 +472,9 @@ Pattern Recognition* (pp. 770–778). https://doi.org/10.1109/CVPR.2016.90
 Helber, P., Bischke, B., Dengel, A., & Borth, D. (2019). EuroSAT: A novel
 dataset and deep learning benchmark for land use and land cover classification.
 *IEEE Journal of Selected Topics in Applied Earth Observations and Remote
-Sensing, 12*(7), 2217–2226. https://doi.org/10.1109/JSTARS.2019.2918242
+Sensing, 12(7), 2217–2226. https://doi.org/10.1109/JSTARS.2019.2918242
 
-Dream-Shield-Duo. (n.d.). *Dream-Shield-Duo repository*. GitHub.
+Dream-Shield-Duo. (2026). *Dream-Shield-Duo repository*. GitHub.
 https://github.com/airam-18/Dream-Shield-Duo
 
 Jitkrittum, W., Gupta, N., Menon, A. K., Narasimhan, H., Rawat, A. S., &
