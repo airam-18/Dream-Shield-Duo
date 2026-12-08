@@ -368,6 +368,14 @@ the random split, but the west-to-east results remain substantially lower
 overall. The SD column is across-seed variability only; it does not express
 uncertainty over independent geographic regions.
 
+McNemar tests on the paired test-set predictions show that both the 4-band
+and 13-band models are significantly more accurate than RGB in every seed on
+both splits ($p<0.05$). The 13-band versus 4-band difference, however, is not
+significant in any seed on the random split (largest $p=0.38$) and is
+significant in two of three seeds on the west-to-east split. Most of the
+benefit of the additional bands is therefore already captured by adding the
+near-infrared band.
+
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig1_accuracy_by_bands.png}
