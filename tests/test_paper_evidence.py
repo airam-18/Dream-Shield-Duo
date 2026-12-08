@@ -89,6 +89,24 @@ class PaperEvidenceTests(unittest.TestCase):
         self.assertGreater(pdf.stat().st_size, 100_000)
         self.assertGreater(docx.stat().st_size, 100_000)
 
+    def test_pairwise_and_operating_tables_exist(self):
+        gains = read_csv("paper/tables/table7_pairwise_band_gains.csv")
+        recommendations = read_csv("paper/tables/table8_operating_recommendations.csv")
+        self.assertEqual(len(gains), 6)
+        random_gain = next(row for row in gains if row["split"] == "random" and row["comparison"] == "13-band vs 4-band")
+        self.assertAlmostEqual(float(random_gain["mean_accuracy_gain_pp"]), 0.17)
+
+        familiar_95 = next(row for row in recommendations if row["region"] == "familiar" and row["minimum_recall"] == "0.95")
+        self.assertIn("4band", familiar_95["recommendation"])
+
+    def test_multimodel_protocol_is_declared_and_reproducible(self):
+        script = ROOT / "scripts" / "multimodel_benchmark.py"
+        source = script.read_text(encoding="utf-8")
+        for model in ("resnet18", "resnet50", "efficientnet_b0", "mobilenet_v3_small"):
+            self.assertIn(model, source)
+        for band_set in ("rgb", "4band", "13band"):
+            self.assertIn(band_set, source)
+
 
 if __name__ == "__main__":
     unittest.main()

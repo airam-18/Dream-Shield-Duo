@@ -342,6 +342,23 @@ patches). This is one tested operating point, not evidence that the strategy
 meets the same reliability target in a new region. The repository's decision
 tables and routing outputs provide additional configurations and results.
 
+The paired test-set comparisons quantify when the additional bands are useful.
+Across the three training seeds, 13-band configurations improve mean accuracy
+by 0.72 percentage points over RGB on the random split and by 2.07 percentage
+points over RGB on the west-to-east split. Relative to 4-band inputs, the gains
+are smaller: 0.17 percentage points on the random split and 0.74 percentage
+points on the west-to-east split. The smallest and largest seed gains are
+reported by `scripts/analyze_band_decisions.py` and are committed in
+`paper/tables/table7_pairwise_band_gains.csv`.
+
+The operating-point recommendation is therefore conditional. At 95% and 97%
+worst-seed recall over all ten classes, the familiar random-split result
+routes 5% or 10% of patches from RGB to a 4-band second stage. At a 99%
+target, no tested configuration is feasible. On the west-to-east split, no
+95%, 97%, or 99% all-class target is feasible; Pasture remains the limiting
+class. These exact recommendations are reproduced in
+`paper/tables/table8_operating_recommendations.csv`.
+
 ![Per-class recall by band configuration and split](figures/fig2_per_class_recall.png)
 
 Additional routing results are available in
@@ -445,6 +462,14 @@ budgets are imposed by ranking test-set scores, not by a fixed validation-
 calibrated threshold; the resulting curves are not deployment-calibrated.
 PU values are analytical rather than measured live tariffs. The number of
 target-region labels needed to stabilize a learned routing rule remains open.
+
+The additional-spectral-band conclusion is currently validated for the
+committed ResNet-18 architecture under a matched TorchGeo/SSL4EO-S12
+fine-tuning recipe. It should not be generalized to EfficientNet, MobileNet,
+or ResNet-50 until those runs are completed. The repository provides
+`scripts/multimodel_benchmark.py` for that fair four-architecture,
+three-band-set, three-split-and-seed protocol; it does not fabricate
+multi-model results without prediction and log files.
 
 ## Data and code availability
 

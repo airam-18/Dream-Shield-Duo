@@ -388,6 +388,13 @@ configuration with a 5\% routing rate achieves 99.12\% mean accuracy at
 1,000 patches). This is one tested operating point, not evidence that the
 strategy meets the same reliability target in a new region.
 
+The paired test-set comparisons quantify the band benefit. Across three
+training seeds, 13-band inputs improve mean accuracy by 0.72 percentage points
+over RGB on the random split and by 2.07 percentage points on the west-to-east
+split. Relative to 4-band inputs, the gains are 0.17 and 0.74 percentage points,
+respectively. The exact seed ranges and paired counts are reproduced by
+\texttt{scripts/analyze\_band\_decisions.py}.
+
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.82\textwidth]{figures/fig2_per_class_recall.png}
@@ -479,6 +486,14 @@ validation-calibrated threshold; the resulting curves are not
 deployment-calibrated. PU values are analytical rather than measured live
 tariffs. The number of target-region labels needed to stabilize a learned
 routing rule remains open.
+
+The additional-spectral-band conclusion is currently validated for the
+committed ResNet-18 architecture under a matched TorchGeo/SSL4EO-S12
+fine-tuning recipe. It should not be generalized to EfficientNet, MobileNet,
+or ResNet-50 until those runs are completed. The repository provides
+\texttt{scripts/multimodel\_benchmark.py} for that fair four-architecture,
+three-band-set, three-split-and-seed protocol; it does not fabricate
+multi-model results without prediction and log files.
 
 \section{Conclusions}
 Additional Sentinel-2 bands improve mean accuracy in this EuroSAT case study,

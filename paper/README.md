@@ -33,6 +33,18 @@ final PDF and DOCX deliverables exist. These tests do not regenerate trained
 models or claim external validation; the source data remain committed under
 `results/` and the linked benchmark notebooks.
 
+## Repeated multi-model benchmark
+
+`scripts/multimodel_benchmark.py` adds a from-scratch comparison across
+ResNet-18, ResNet-50, EfficientNet-B0, and MobileNetV3-Small. It uses the same
+RGB, 4-band and 13-band inputs, the same random and west-to-east splits, and
+three seeds. It requires a CUDA GPU, torch/torchvision, rasterio and sklearn.
+It writes predictions and logs under `results/multimodel_runs/`.
+
+This protocol is intentionally separate from the existing TorchGeo ResNet-18
+SSL4EO-S12 benchmark. It must not be combined with that benchmark until the
+initialization and pretraining recipes are stated and matched consistently.
+
 The build script writes `final_paper.pdf` and
 `final_paper.docx`. The PDF renders display equations with
 Matplotlib's mathematical typesetting; the DOCX retains readable text
@@ -94,6 +106,8 @@ CSV results and must not be quoted as measured findings.
 | [`tables/table4_error_overlap.csv`](tables/table4_error_overlap.csv) | Error overlap between band configurations |
 | [`tables/table5_routing.csv`](tables/table5_routing.csv) | Routing strategy results |
 | [`tables/table6_cost.csv`](tables/table6_cost.csv) | Model compute, storage and PU estimates |
+| [`tables/table7_pairwise_band_gains.csv`](tables/table7_pairwise_band_gains.csv) | Paired accuracy gains and disagreement counts between RGB, 4-band and 13-band |
+| [`tables/table8_operating_recommendations.csv`](tables/table8_operating_recommendations.csv) | Reproduced all-class operating recommendations by split and recall target |
 
 ## Interpretation and caveats
 
