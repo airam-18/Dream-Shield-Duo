@@ -1,0 +1,7 @@
+region,minimum_recall,recommendation,accuracy_mean,data_cost_vs_13band,status
+familiar,0.95,"rgb -> 4band (confidence, 5%)",0.9912,0.235,meets all targets
+familiar,0.97,"rgb -> 4band (confidence, 10%)",0.9912,0.238,meets all targets
+familiar,0.99,not achievable,,,"no configuration meets the targets; best achievable recall: {'HerbaceousVegetation': 0.9888888888888889, 'Industrial': 0.9866666666666667, 'Pasture': 0.9866666666666667, 'PermanentCrop': 0.9813333333333333}"
+new,0.95,not achievable,,,no configuration meets the targets; best achievable recall: {'Pasture': 0.8566666666666667}
+new,0.97,not achievable,,,"no configuration meets the targets; best achievable recall: {'HerbaceousVegetation': 0.9555555555555556, 'Pasture': 0.8566666666666667, 'PermanentCrop': 0.952}"
+new,0.99,not achievable,,,"no configuration meets the targets; best achievable recall: {'AnnualCrop': 0.9844444444444445, 'HerbaceousVegetation': 0.9555555555555556, 'Pasture': 0.8566666666666667, 'PermanentCrop': 0.952, 'Residential': 0.9733333333333334, 'River': 0.9733333333333334}"
