@@ -194,8 +194,9 @@ new locations.
 
 ### 3.3 Models and band configurations
 
-We compare ResNet-18 classifiers initialized with TorchGeo's
-`SENTINEL2_ALL_MOCO` weights. The three inputs are B04/B03/B02 (RGB), those
+We compare ResNet-18 classifiers initialized with the `SENTINEL2_ALL_MOCO`
+weights from TorchGeo (Stewart et al., 2025), which were pretrained on
+SSL4EO-S12 (Wang et al., 2023). The three inputs are B04/B03/B02 (RGB), those
 three bands plus B08 (four-band), and all 13 bands. The benchmark notebook
 records a common training and evaluation recipe across configurations. Its
 64 by 64 patches are resized to the 224 by 224 model input.
@@ -560,6 +561,10 @@ Kumar, S. (2023). When does confidence-based cascade deferral suffice? In
 Kag, A., Fedorov, I., Gangrade, A., Whatmough, P., & Saligrama, V. (2023).
 Efficient edge inference by selective query. In *International Conference on
 Learning Representations*.
+
+Stewart, A. J., Robinson, C., Corley, I. A., Ortiz, A., Lavista Ferres, J. M.,
+& Banerjee, A. (2025). TorchGeo: Deep learning with geospatial data. *ACM
+Transactions on Spatial Algorithms and Systems, 11*(4), 1–28.
 
 Wang, Y., Braham, N. A. A., Xiong, Z., Liu, C., Albrecht, C. M., & Zhu,
 X. X. (2023). SSL4EO-S12: A large-scale multimodal, multitemporal dataset

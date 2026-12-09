@@ -223,8 +223,10 @@ an independent external-region test set and cannot establish generalization
 to new locations.
 
 \subsection{Models and Band Configurations}
-We compare ResNet-18 classifiers initialized with TorchGeo's
-\texttt{SENTINEL2\_ALL\_MOCO} weights. The three inputs are B04/B03/B02 (RGB),
+We compare ResNet-18 classifiers initialized with the
+\texttt{SENTINEL2\_ALL\_MOCO} weights from TorchGeo~\cite{stewart2025torchgeo},
+which were pretrained on SSL4EO-S12~\cite{wang2023ssl4eo}. The three inputs
+are B04/B03/B02 (RGB),
 those three bands plus B08 (four-band), and all 13 bands. The benchmark
 notebook records a common training and evaluation recipe across
 configurations. Its $64\times64$ patches are resized to $224\times224$ model
