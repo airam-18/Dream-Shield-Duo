@@ -22,7 +22,13 @@ classifiers on the 27,000-patch EuroSAT dataset. Across three seeds, 13 bands
 achieve the highest mean accuracy on both the stratified random split and an
 internal west-to-east split, while a confidence-routed RGB-to-four-band
 configuration reaches 99.12% mean accuracy on the random split at an estimated
-23.5% of the always-13-band analytical processing-unit cost. The west-to-east
+23.5% of the always-13-band analytical processing-unit cost.
+Most of the gain comes from the near-infrared band: the 13-band model is
+not significantly more accurate than the four-band model on the random
+split. Routing 5% of patches by RGB confidence to the 13-band model matches
+the always-13-band accuracy (99.28%) at 26.9% of its estimated cost. On the
+west-to-east split, a learned routing rule outperforms confidence routing,
+but only when it is fitted on data near the test region. The west-to-east
 split remains difficult: no tested configuration satisfies a 95% worst-seed
 recall constraint for every class, with Pasture the limiting class and a best
 recorded worst-seed recall of 85.7%. Processing-unit figures are analytical
@@ -477,12 +483,23 @@ robustness targets, then compare feasible candidates across measured cost
 dimensions. Any single-score recommendation requires declared weights and
 sensitivity analysis.
 
+Three findings stand out in the case study. First, most of the accuracy
+gain from additional bands is already obtained by adding the near-infrared
+band; the 13-band model is not significantly better than the four-band model
+on the random split. Second, on familiar data, confidence routing that
+requests extra bands for only 5% of patches matches the always-13-band
+accuracy at about a quarter of its estimated data cost, and learned routing
+rules do not improve on it. Third, under the west-to-east shift, a learned
+routing rule helps only when it is fitted on data close to the target region;
+without such data, confidence routing is the safer default.
+
 The repository demonstrates only a narrower version of this workflow:
 class-wise recall and optional accuracy constraints followed by minimization
 of analytical PU. Under the current all-class west-to-east 95% worst-seed
 recall target, no tested model qualifies. Further work should test independent
-geographic data, measure live data-access costs and integration effort, and
-evaluate whether recommendations remain stable as additional cost dimensions
+geographic data, measure live data-access costs and integration effort,
+estimate how many labelled target-region patches a learned routing rule
+needs, and evaluate whether recommendations remain stable as additional cost dimensions
 and declared weights are introduced.
 
 ## 7. Limitations
