@@ -76,12 +76,32 @@ class PaperEvidenceTests(unittest.TestCase):
                     self.assertTrue((run / "test_predictions.npz").is_file())
                     self.assertTrue((run / "log.json").is_file())
 
-    def test_manuscript_has_no_bad_inline_power_notation(self):
-        manuscript = (ROOT / "paper" / "manuscript.md").read_text(encoding="utf-8")
-        self.assertNotIn("i=1^N", manuscript)
-        self.assertNotIn("D_e,s=[", manuscript.replace(" ", ""))
-        self.assertIn(r"\mathcal{D}_{e,s}", manuscript)
-        self.assertIn("(x_i,y_i)", manuscript)
+    def test_generated_tables_match_result_files(self):
+        import sys
+        import tempfile
+
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import make_paper_tables
+
+        committed = ROOT / "paper" / "generated"
+        with tempfile.TemporaryDirectory() as tmp:
+            make_paper_tables.OUT = Path(tmp)
+            for name in dir(make_paper_tables):
+                if name.startswith("table_"):
+                    getattr(make_paper_tables, name)()
+            for fresh in sorted(Path(tmp).glob("*.tex")):
+                self.assertEqual(
+                    fresh.read_text(encoding="utf-8"),
+                    (committed / fresh.name).read_text(encoding="utf-8"),
+                    f"{fresh.name} is out of date: run python scripts/make_paper_tables.py",
+                )
+
+    def test_main_tex_includes_every_generated_table(self):
+        main = (ROOT / "paper" / "main.tex").read_text(encoding="utf-8")
+        tables = sorted((ROOT / "paper" / "generated").glob("table_*.tex"))
+        self.assertEqual(len(tables), 6)
+        for table in tables:
+            self.assertIn(f"\\input{{generated/{table.stem}}}", main)
 
     def test_pdf_and_docx_final_outputs_exist(self):
         pdf = ROOT / "paper" / "final_paper.pdf"
