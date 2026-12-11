@@ -1,577 +1,231 @@
-\documentclass[10pt,a4paper,twocolumn]{article}
+\documentclass[10pt,twocolumn,letterpaper]{article}
 
-\usepackage[margin=1.65cm,columnsep=0.58cm]{geometry}
+% ---------------------------------------------------------------- layout (IEEE conference style)
+\usepackage[top=0.75in,bottom=1in,left=0.625in,right=0.625in,columnsep=0.25in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
+\usepackage{mathptmx}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{tabularx}
-\usepackage{float}
-\usepackage{hyperref}
-\usepackage{caption}
+\usepackage{multirow}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage[hidelinks]{hyperref}
 \usepackage{cite}
-\usepackage{enumitem}
 \usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{balance}
 
-\hypersetup{
-  colorlinks=true,
-  linkcolor=blue,
-  urlcolor=blue,
-  citecolor=blue
-}
 \setlength{\parindent}{1em}
-\setlength{\parskip}{1pt}
-\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
-\setlength{\floatsep}{7pt plus 2pt minus 2pt}
-\setlength{\intextsep}{7pt plus 2pt minus 2pt}
-\captionsetup{font=small,labelfont=bf}
-\setlist{nosep,leftmargin=*}
+\setlist{nosep,leftmargin=1.2em}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\titleformat{\section}{\centering\normalsize\scshape}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\itshape}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.2ex plus .5ex}{0.8ex}
+\titlespacing*{\subsection}{0pt}{1ex plus .5ex}{0.5ex}
+\renewcommand{\thetable}{\Roman{table}}
+\captionsetup[table]{font={footnotesize,sc},labelsep=newline,justification=centering,skip=3pt}
+\captionsetup[figure]{font=footnotesize,labelfont=bf,name=Fig.,labelsep=period,skip=4pt}
+\pagestyle{plain}
+
+\newcommand{\pp}{\,pp}
 
 \begin{document}
 
+% ---------------------------------------------------------------- title
 \twocolumn[{
 \begin{center}
-{\LARGE\bfseries When Are Additional Sentinel-2 Bands Worth Their Cost?}\\[3pt]
-{\large A Reliability-First Decision Framework and EuroSAT Case Study}\\[7pt]
-{\normalsize Herlea Alexia-Ioana \quad Mociar Maria}
+{\LARGE Is RGB Confidence Enough? Deciding When Sentinel-2\\[2pt] Multispectral Bands Are Worth Requesting\par}
+\vspace{1.0em}
+{\large Maria Dalia Mociar \qquad Alexia-Ioana Herlea\par}
+\vspace{0.3em}
+{\itshape Team Dream Shield Duo, ROSPIN Satellite Data Processing Masterclass, Scientific Research Track\par}
+\vspace{1.4em}
 \end{center}
-\vspace{-3pt}
-\noindent\begin{minipage}{\textwidth}
-\small
-\textbf{Abstract---}
-Multispectral satellite imagery offers additional spectral information, but
-acquiring and processing more bands can increase operational costs. This paper
-frames spectral-band selection as a reliability-first decision: first require
-that a configuration meets project-defined performance and robustness
-constraints; then compare feasible configurations across measured cost
-dimensions. If a single recommendation is necessary, any scalar trade-off
-should use declared weights and sensitivity analysis. We distinguish this
-general framework from the narrower decision rule currently implemented in
-the Dream-Shield-Duo repository.
-
-As an empirical case study, we compare RGB, four-band, and 13-band ResNet-18
-classifiers on the 27,000-patch EuroSAT dataset. Across three seeds, 13 bands
-achieve the highest mean accuracy on both the stratified random split and an
-internal west-to-east split, while a confidence-routed RGB-to-four-band
-configuration reaches 99.12\% mean accuracy on the random split at an estimated
-23.5\% of the always-13-band analytical processing-unit cost.
-Most of the gain comes from the near-infrared band: the 13-band model is
-not significantly more accurate than the four-band model on the random
-split. Routing 5\% of patches by RGB confidence to the 13-band model matches
-the always-13-band accuracy (99.28\%) at 26.9\% of its estimated cost. On the
-west-to-east split, a learned routing rule outperforms confidence routing,
-but only when it is fitted on data near the test region. The
-west-to-east split remains difficult: no tested configuration satisfies a
-95\% worst-seed recall constraint for every class, with Pasture the limiting
-class and a best recorded worst-seed recall of 85.7\%. Processing-unit figures
-are analytical estimates rather than live bills; compute and storage are
-reported separately, and integration effort is not quantified. The results
-illustrate why reliability constraints and evaluation setting matter, but do
-not validate a general multi-cost weighting system or establish external
-geographic generalization. Fixed routing budgets are imposed by test-set
-score ranking, not a deployment-calibrated threshold. The repository applies feasibility checks to
-test-split metrics, so its recommendations are descriptive of the benchmark,
-not unbiased deployment-selection estimates.
-
-\medskip
-\textbf{Keywords---} Sentinel-2; multispectral imagery; land-cover
-classification; EuroSAT; spectral bands; reliability; data cost; adaptive
-inference.
-\end{minipage}
-\vspace{8pt}
 }]
 
-\section*{Nomenclature}
-\begin{tabularx}{\linewidth}{@{}lX@{}}
-\toprule
-\textbf{Term} & \textbf{Meaning} \\
-\midrule
-RGB & Three-band input using Sentinel-2 bands B04, B03, and B02 \\
-4-band & RGB plus near-infrared band B08 \\
-13-band & All 13 Sentinel-2 bands used in the experiment \\
-PU & Sentinel Hub processing unit; an analytical data-cost estimate here \\
-GMAC & Giga multiply-accumulate operations per image \\
-Macro-F1 & Unweighted mean of the per-class F1 scores \\
-Worst-seed recall & Minimum observed class recall across the three training seeds \\
-Routing rate $r$ & Fraction routed to the multispectral second stage \\
-Class set $\mathcal{K}$ & Set of land-cover classes evaluated \\
-\bottomrule
-\end{tabularx}
+% ---------------------------------------------------------------- abstract
+\noindent\textbf{\textit{Abstract}---Multispectral satellite imagery improves land-cover classification, but requesting every spectral band for every image multiplies data volume and download cost. We ask whether the benefit of additional bands can be anticipated from RGB alone, so that extra bands are requested only where they help. On EuroSAT, we train RGB, four-band and 13-band ResNet-18 classifiers under one identical protocol and evaluate them on a random split and on a west--east split whose test regions lie about 1{,}400\,km from the training regions. Extra bands add 0.72 percentage points (pp) of accuracy in familiar regions and 2.06\pp{} in unseen regions; most of the gain is obtained with a single near-infrared band. Requesting 13 bands costs 4.3$\times$ the data of RGB but only 1.22$\times$ the computation. A two-stage pipeline that classifies every image from RGB and requests the missing bands for 5\% of images matches the 13-band classifier (99.28\%) at 27\% of its data cost. In familiar regions, the RGB model's confidence selects these images as well as a learned deferral rule; in unseen regions, the learned rule is significantly better (+0.22 to +0.36\pp) and with 20\% routing exceeds the 13-band classifier (97.17\% vs.\ 96.78\%) at 38\% of the data cost. A robustness analysis shows that this advantage requires fitting data near the target region: refitted on the half of the validation data farthest from it, the learned rule is no longer significantly better than confidence. We convert these measurements into a decision rule that returns the cheapest configuration meeting a project's per-class accuracy targets.}
 
+\vspace{0.6em}
+\noindent\textbf{\textit{Index Terms}---Sentinel-2, multispectral imagery, land-cover classification, model cascades, learned deferral, cost-aware inference, spatial generalization.}
+
+% ---------------------------------------------------------------- I
 \section{Introduction}
-Sentinel-2 provides multispectral observations designed for land monitoring
-and related operational services \cite{drusch2012sentinel2}. Its bands capture
-different parts of the spectrum, and learned representations can use that
-information for land-cover classification. EuroSAT is a benchmark dataset for
-such classification, built from Sentinel-2 image patches across ten land-use
-and land-cover classes \cite{helber2019eurosat}. Residual networks provide a
-widely used deep architecture for image recognition \cite{he2016deep}.
 
-More input bands are not automatically preferable. Their incremental value
-must be considered alongside acquisition and processing costs, model compute,
-storage, and the effort required to integrate a configuration into an
-operational system. A single aggregate accuracy score can also hide failures
-in particular classes or evaluation settings. This motivates the research
-question: \emph{When does the incremental value of additional Sentinel-2
-spectral bands justify their data, computation, and integration costs?}
+Sentinel-2 records 13 spectral bands~\cite{drusch2012sentinel2}, from visible light to short-wave infrared. Bands outside the visible range carry information about vegetation, moisture and built materials that RGB images do not, and deep classifiers trained on all bands generally outperform RGB-only models on land-cover benchmarks~\cite{helber2019eurosat,wang2023ssl4eo}. The additional bands are not free: a 13-band request contains 4.3$\times$ the pixel values of an RGB request, and commercial and public processing services bill in proportion to the number of requested bands~\cite{cdse2025pu}. For large mapping projects, this cost is paid for every image, whether the extra bands change the prediction or not.
 
-We propose a general reliability-first decision framework. A project first
-defines acceptable performance and robustness constraints. Configurations
-that fail those constraints are excluded. Feasible candidates are then
-compared on a Pareto frontier of measured cost dimensions, without assuming
-that dissimilar costs can be collapsed into one number. If one option must be
-selected, the decision-maker declares the weights used to combine costs and
-checks whether the recommendation is sensitive to those weights.
+Most images, however, are classified correctly from RGB alone. If the images that need extra bands could be identified in advance, a pipeline could classify everything from RGB and request the remaining bands only for that subset. This is a cascade with deferral~\cite{jitkrittum2023cascade,kag2023selective}: a cheap first stage handles most inputs and defers the rest to an expensive second stage. Two features distinguish our setting from the standard one. First, the second stage does not merely use a larger model; it observes physically different information that the first stage never sees. Second, practical mapping is applied to regions outside the training data, where the first stage's confidence may be a poor guide.
 
-The empirical repository implementation is narrower than this proposal. Its
-current decision path filters candidate configurations by class-wise recall
-and, optionally, accuracy, then minimizes analytical Sentinel Hub processing
-units. It reports GMAC and storage separately; integration effort is not
-measured. The implementation therefore does not constitute a validated,
-weighted optimizer over all costs.
+We study these questions on EuroSAT~\cite{helber2019eurosat} and make four contributions:
+\begin{itemize}
+\item A controlled comparison of RGB, four-band and 13-band classifiers trained with one identical protocol from the same Sentinel-2 pretrained weights, evaluated on a random split and on a spatially separated west--east split.
+\item A cost analysis separating data cost, storage and computation, showing that the cost of additional bands lies almost entirely in data.
+\item An evaluation of routing rules for RGB-first pipelines---random, confidence-based, class-prior and learned deferral~\cite{jitkrittum2023cascade}---across routing budgets and both splits, with paired significance tests, and a robustness analysis showing that the benefit of learned deferral under spatial shift depends on fitting data from near the target region.
+\item A decision rule, released as code, that returns the cheapest configuration meeting user-specified per-class accuracy targets.
+\end{itemize}
 
+% ---------------------------------------------------------------- II
 \section{Related Work}
-EuroSAT introduced 27,000 labeled Sentinel-2 patches and established a
-benchmark for land-use and land-cover classification \cite{helber2019eurosat}.
-Large-scale self-supervised pretraining provides multispectral backbones that
-can be fine-tuned for downstream remote-sensing tasks \cite{wang2023ssl4eo}.
-Residual networks remain a common and effective image-classification backbone
-\cite{he2016deep}.
 
-Model cascades and learned deferral use a cheap first stage and route difficult
-or potentially incorrect cases to a stronger stage
-\cite{jitkrittum2023cascade}. Kag et al. similarly learn when an edge system
-should query a more expensive model \cite{kag2023selective}. In this setting,
-the stages observe different spectral information rather than the same input
-through different models: RGB is available first, while additional bands are
-requested for routed cases.
+\subsection{Multispectral versus RGB classification}
+EuroSAT introduced 27{,}000 labelled Sentinel-2 patches with all 13 bands~\cite{helber2019eurosat}; its single-band analysis found the visible bands individually most informative. Self-supervised pretraining on large Sentinel-2 archives, such as SSL4EO-S12~\cite{wang2023ssl4eo}, provides multispectral backbones that reach high accuracy after fine-tuning. Knowledge distillation transfers multispectral knowledge to RGB students~\cite{shin2023ms2rgb}, removing the need for extra bands at inference, but applies one fixed input configuration to every image.
 
-\section{Methods and Assessment}
-\subsection{Problem Formulation}
-Let $e$ index an evaluation split, $s\in\mathcal{S}$ a training seed,
-$c\in\mathcal{C}$ a fixed-band or routed configuration, and
-$\mathcal{D}_{e,s}=\{(x_i,y_i)\}_{i=1}^{N_{e,s}}$ its test set. For prediction
-$\hat y_{i,e,s,c}$, accuracy and class-$k$ recall are
-\begin{align}
-A_{e,s,c}
-&=\frac{1}{N_{e,s}}\sum_{i=1}^{N_{e,s}}
-\mathbf{1}[\hat y_{i,e,s,c}=y_i]. \label{eq:accuracy}
-\end{align}
-For class $k$, let $N_{e,s,k}$ be its test-set support and
-$TP_{e,s,c,k}$ its true positives:
-\begin{align}
-N_{e,s,k}&=\sum_i\mathbf{1}[y_i=k],\\
-TP_{e,s,c,k}&=\sum_i\mathbf{1}[y_i=k\land\hat y_{i,e,s,c}=k],\\
-R_{e,s,c,k}&=\frac{TP_{e,s,c,k}}{N_{e,s,k}}.
-\label{eq:recall}
-\end{align}
-The reported mean accuracy and conservative per-class recall are
-\begin{align}
-\bar A_{e,c}
-&=\frac{1}{|\mathcal{S}|}\sum_{s\in\mathcal{S}}A_{e,s,c},\\
-\underline A_{e,c}
-&=\min_{s\in\mathcal{S}}A_{e,s,c},\\
-\underline R_{e,c,k}
-&=\min_{s\in\mathcal{S}}R_{e,s,c,k}. \label{eq:worst-recall}
-\end{align}
-Across-seed accuracy standard deviation is
+\subsection{Cascades, deferral and routing}
+Selective classification abstains on uncertain inputs~\cite{geifman2017selective}. Model cascades defer uncertain inputs to a stronger model. Jitkrittum et al.~\cite{jitkrittum2023cascade} showed that deferring on low confidence is often near-optimal, and identified settings---specialist second models, label noise and distribution shift---where learned post-hoc deferral rules perform better. Kag et al.~\cite{kag2023selective} learned an edge router that queries a cloud model only when it is expected to help, motivated by communication cost. In both, the two stages observe the same input.
+
+\subsection{Cost-aware acquisition}
+Active feature acquisition decides per instance which features to acquire under a cost~\cite{shim2018afa,li2021afa}. In remote sensing, Uzkent and Ermon~\cite{uzkent2020zoom} used low-resolution imagery to decide where to acquire costly high-resolution imagery, and adaptive multimodal methods select input modalities per sample~\cite{panda2021adamml}. On-board systems filter observations before downlink to save bandwidth~\cite{denby2023kodan}. We study the spectral analogue of these acquisition decisions.
+
+\subsection{Spatial evaluation}
+Random splits of spatially autocorrelated imagery overestimate accuracy compared with spatially blocked splits~\cite{kattenborn2022spatial}. Benchmarks such as reBEN~\cite{clasen2024reben} therefore assign splits by geography. We evaluate every configuration on both a random and a spatially separated split.
+
+% ---------------------------------------------------------------- III
+\section{Problem Formulation}
+
+Let $x_R$ be the RGB channels of an image and $x_M$ its multispectral channels, with label $y$. A first-stage classifier $f_R(x_R)$ uses $b_1 = 3$ bands; a second-stage classifier $f_M(x_M)$ uses $b_2 \in \{4, 13\}$ bands. A routing rule assigns each image a score $s(x_R)$ computed from RGB outputs only. For a routing rate $r \in [0,1]$, the fraction $r$ of images with the highest scores is sent to $f_M$, for which the $b_2 - b_1$ missing bands are requested. With a per-band data cost, the expected data cost relative to always requesting 13 bands is
 \begin{equation}
-\mathrm{SD}_{e,c}=
-\sqrt{\frac{1}{|\mathcal{S}|-1}\sum_{s\in\mathcal{S}}
-(A_{e,s,c}-\bar A_{e,c})^2}.
+C(r) = \frac{b_1 + r\,(b_2 - b_1)}{13}.
+\label{eq:cost}
 \end{equation}
-These quantities describe the three observed seeds; they are not confidence
-bounds on future performance.
-
-Let $x_R$ denote RGB and $x_{\Delta,b}$ the $b-3$ additional bands for a
-four- or 13-band second stage. The routing score $q(x_R)$ orders test examples for the fixed-budget analysis.
-For test set $\mathcal{D}_{e,s}$, the routed count and selected index set are
-\begin{align}
-m_r&=\operatorname{round}(rN_{e,s}),\\
-I_r&=\operatorname{Top}_{m_r}\{q(x_{R,i})\}_{i=1}^{N_{e,s}},\\
-d_{r,i}&=\mathbf{1}[i\in I_r],
-\qquad \sum_{i=1}^{N_{e,s}}d_{r,i}=m_r.
-\label{eq:routing-budget}
-\end{align}
-The routed classifier is
+The optimal rule routes an image when the expected gain in correctness exceeds a threshold $\tau$~\cite{jitkrittum2023cascade}:
 \begin{equation}
-h_{r,b}(x_R,x_{\Delta,b})=
-\begin{cases}
-f_b(x_R,x_{\Delta,b}),&d_r(x_R)=1,\\
-f_R(x_R),&d_r(x_R)=0.
-\end{cases}
+\mathbb{1}\!\left[\,P(f_M \text{ correct} \mid x_R) - P(f_R \text{ correct} \mid x_R) > \tau\,\right].
+\label{eq:optimal}
 \end{equation}
-Thus, reported curves use the test-set score distribution to impose the
-requested budget; this is not a fixed-threshold deployment procedure. A
-deployment threshold should be set on validation data, after which the
-realized routing fraction may differ under distribution shift.
-
-\subsection{Dataset and Evaluation Splits}
-The case study uses the 27,000 EuroSAT all-band image patches, each represented
-as a $64\times64$ pixel patch and assigned to one of ten classes. We evaluate
-two fixed 70/15/15 train/validation/test partitions. Each configuration is
-trained three times (seeds 42, 43, and 44) on the same fixed partitions:
-\begin{enumerate}
-\item \textbf{Random split:} a stratified random partition.
-\item \textbf{West-to-east split:} within each class, samples are ordered by
-longitude; the western 70\% is used for training, the next 15\% for validation,
-and the eastern 15\% for testing.
-\end{enumerate}
-The second split is an internal EuroSAT proxy for geographic shift. It is not
-an independent external-region test set and cannot establish generalization
-to new locations.
-
-\subsection{Models and Band Configurations}
-We compare ResNet-18 classifiers initialized with the
-\texttt{SENTINEL2\_ALL\_MOCO} weights from TorchGeo~\cite{stewart2025torchgeo},
-which were pretrained on SSL4EO-S12~\cite{wang2023ssl4eo}. The three inputs
-are B04/B03/B02 (RGB),
-those three bands plus B08 (four-band), and all 13 bands. The benchmark
-notebook records a common training and evaluation recipe across
-configurations. Its $64\times64$ patches are resized to $224\times224$ model
-inputs.
-
-Accuracy and macro-F1 are summarized over the three seeds. The reported
-standard deviations describe variation across these seeds; they are not
-confidence intervals. For class $k$, precision $P_k$, recall $R_k$, and class
-F1 are combined as
+The second term is estimated by the RGB model's calibrated confidence. The first term must be learned. We use the sample-level benefit
 \begin{equation}
-F_{1,k}=\frac{2P_kR_k}{P_k+R_k},
-\qquad
-\mathrm{Macro\text{-}F1}=\frac{1}{|\mathcal{K}|}
-\sum_{k\in\mathcal{K}}F_{1,k}.
-\label{eq:macro-f1}
+\Delta(x) = \mathbb{1}[f_M(x_M) = y] - \mathbb{1}[f_R(x_R) = y]
+\label{eq:delta}
 \end{equation}
-Macro-F1 gives each of the ten classes equal weight, irrespective of test-set
-support.
+as a training target (\emph{Diff-01} in~\cite{jitkrittum2023cascade}). Because $\Delta$ depends on $x_M$ and $y$, it is a label for fitting the rule on held-out data, never an input at test time.
 
-\subsection{General Decision Framework}
-For class-recall targets $\boldsymbol{\tau}=(\tau_k)_{k\in\mathcal{K}}$
-and an optional worst-seed accuracy target $\alpha$, define the feasible set
-\begin{equation}
-\mathcal{F}_e(\boldsymbol{\tau},\alpha)=
-\left\{c\in\mathcal{C}:\,
-\begin{aligned}
-&\underline R_{e,c,k}\ge\tau_k
-&&\forall k\in\mathcal{K},\\
-&\underline A_{e,c}\ge\alpha
-&&\text{if specified}
-\end{aligned}
-\right\}.
-\label{eq:feasible}
-\end{equation}
-The current repository rule selects the lowest-data-cost feasible candidate,
-breaking exact cost ties by higher worst-seed accuracy:
-\begin{equation}
-c_e^\star=\underset{c\in\mathcal{F}_e}{\arg\min}
-\left(C_{\mathrm{PU}}(c),-\underline A_{e,c}\right).
-\label{eq:selection}
-\end{equation}
-If $\mathcal{F}_e$ is empty, the result is infeasible at the requested
-targets; the implementation reports the best observed recall by class rather
-than relaxing the constraints. In the committed decision table, feasibility
-is evaluated using worst-seed test-set metrics. These results therefore
-describe the tested EuroSAT splits; selecting a deployment system requires
-predeclared targets and selection on validation data, followed by untouched
-test or external-region evaluation.
-
-The broader framework retains candidates on a Pareto frontier of measured
-costs. Candidate $c_1$ dominates $c_2$ if it is no worse on every cost
-dimension and strictly better on at least one. If one scalar ranking is
-necessary, normalize each measured cost $C_j$ against an explicit reference
-$C_j^{\mathrm{ref}}$ and declare nonnegative weights:
-\begin{equation}
-\begin{aligned}
-J_{\boldsymbol{w}}(c)&=\sum_{j=1}^{m}w_j
-\frac{C_j(c)}{C_j^{\mathrm{ref}}},\\
-w_j&\ge0,\quad\sum_{j=1}^{m}w_j=1.
-\end{aligned}
-\label{eq:weighted-cost}
-\end{equation}
-Weights and reference values are decision inputs, not learned experimental
-results; sensitivity analysis should report whether the selected candidate
-changes. Unmeasured costs remain unknown. This weighted multi-cost formulation
-is proposed, not implemented or validated by the repository.
-
-\subsection{Routing Rules and Repository Decision Rule}
-The routing comparison includes RGB confidence, a class-prior rule, and
-learned deferral. Confidence routing sends inputs with the lowest maximum
-softmax probability to the second stage. A learned Diff-01 rule predicts
-whether the second-stage prediction is likely to be correct while the RGB
-prediction is incorrect, using held-out RGB-output features. The routing
-target depends on the second-stage bands and cannot be known from RGB alone
-at test time.
-
-The repository assessment evaluates routing rates of 5\%, 10\%, 20\%, and
-30\%. On the familiar/random split, confidence and learned routing are
-compared against the three-seed RGB, four-band, and 13-band baselines. On the
-west-to-east split, robustness is assessed by refitting the learned rule on
-validation subsets representing the full, western, eastern, or random halves
-of validation patches.
-
-The current Dream-Shield-Duo rule \cite{dreamshieldduo} applies the feasibility
-and tie-breaking criterion in \eqref{eq:selection}. Its measured candidate
-table uses test-set metrics, so its outputs are benchmark-specific diagnostics,
-not independent estimates for deployment selection. The rule does not optimize
-GMAC, storage, latency, or integration effort in the same objective.
-
-\subsection{Cost Accounting}
-For patch width $W$, height $H$, and $b$ requested bands, the analytical
-16-bit Sentinel Hub processing-unit estimate is
-\begin{equation}
-P(b;W,H)=\frac{WH}{512^2}\frac{b}{3}.
-\label{eq:pu}
-\end{equation}
-For an RGB-first pipeline, RGB is requested for every patch and only the
-additional $b-3$ bands for routed patches. Its expected data cost per patch,
-and its ratio to always requesting all 13 bands, are
-\begin{align}
-C_{\mathrm{PU}}(r,b)&=P(3;W,H)+rP(b-3;W,H),\\
-\rho_{\mathrm{PU}}(r,b)&=\frac{C_{\mathrm{PU}}(r,b)}{P(13;W,H)}\\
-&=\frac{3+r(b-3)}{13}. \label{eq:relative-pu}
-\end{align}
-For $64\times64$ patches, this gives 15.625 PU per 1,000 RGB patches, 20.833
-for four bands, and 67.708 for 13 bands. At $r=0.05$, routing to four bands
-has $\rho_{\mathrm{PU}}=3.05/13\approx23.5\%$; at $r=0.20$, routing to 13
-bands has $\rho_{\mathrm{PU}}=5/13\approx38.5\%$. These are formula-based
-estimates, not live API usage or a bill.
-
-The same additive accounting applied to model operations gives
-\begin{equation}
-C_{\mathrm{GMAC}}(r,b)=G_3+rG_b,
-\label{eq:gmac}
-\end{equation}
-where $G_3$ and $G_b$ are per-image operations of the RGB and second-stage
-classifiers. This assumes both model stages run on routed samples and is an
-expected-work estimate, not a latency guarantee. Input storage is similarly
-accounted as RGB storage plus $r$ times storage of the added bands. GMAC,
-storage, and local CPU timings are reported separately; the repository does
-not combine them with PU or quantify integration effort.
-
-\section{Results}
-\subsection{Classification Performance}
-\begin{table*}[t]
+\begin{figure}[t]
 \centering
-\caption{Test accuracy and macro-F1, mean over three seeds.}
-\label{tab:accuracy}
-\small
-\begin{tabular}{lrrr}
-\toprule
-Split / bands & Accuracy (\%) & SD (pp) & Macro-F1 (\%) \\
-\midrule
-Random / RGB & 98.56 & 0.09 & 98.50 \\
-Random / 4-band & 99.11 & 0.04 & 99.06 \\
-Random / 13-band & 99.28 & 0.05 & 99.26 \\
-West-to-east / RGB & 94.72 & 0.00 & 94.50 \\
-West-to-east / 4-band & 96.04 & 0.11 & 95.84 \\
-West-to-east / 13-band & 96.78 & 0.29 & 96.54 \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-The 13-band model has the highest mean accuracy and macro-F1 in both splits.
-Its accuracy advantage over RGB is larger on the west-to-east split than on
-the random split, but the west-to-east results remain substantially lower
-overall. The SD column is across-seed variability only; it does not express
-uncertainty over independent geographic regions.
-
-McNemar tests on the paired test-set predictions show that both the 4-band
-and 13-band models are significantly more accurate than RGB in every seed on
-both splits ($p<0.05$). The 13-band versus 4-band difference, however, is not
-significant in any seed on the random split (largest $p=0.38$) and is
-significant in two of three seeds on the west-to-east split. Most of the
-benefit of the additional bands is therefore already captured by adding the
-near-infrared band.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig1_accuracy_by_bands.png}
-\caption{Mean accuracy by spectral-band configuration and split.}
-\label{fig:accuracy}
+\begin{tikzpicture}[font=\footnotesize, node distance=4mm and 4mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+\node[box, fill=blue!6] (rgb) {Request RGB\\(3 bands)};
+\node[box, right=of rgb, fill=blue!6] (fr) {RGB classifier\\$f_R$};
+\node[box, right=of fr, fill=orange!10] (route) {Routing rule\\$s(x_R)$};
+\node[box, below=7mm of route, fill=green!8] (fm) {Request missing\\bands; $f_M$};
+\node[box, right=10mm of route, fill=gray!8] (out) {Prediction};
+\draw[arr] (rgb) -- (fr);
+\draw[arr] (fr) -- (route);
+\draw[arr] (route) -- node[above, yshift=1pt]{$1-r$} (out);
+\draw[arr] (route) -- node[right]{$r$} (fm);
+\draw[arr] (fm) -| (out);
+\end{tikzpicture}
+\caption{RGB-first pipeline. Every image is classified from RGB; a fraction $r$, selected from RGB outputs only, is reclassified after requesting the missing bands.}
+\label{fig:pipeline}
 \end{figure}
 
-\subsection{Reliability Constraints and Adaptive Routing}
-Under the all-class, 95\% worst-seed recall target on the west-to-east split,
-none of the tested configurations is feasible. Pasture is the limiting
-class; the best recorded worst-seed recall for that class is 85.7\%. This
-result illustrates why average accuracy alone is insufficient for a
-reliability constraint.
+% ---------------------------------------------------------------- IV
+\section{Experimental Setup}
 
-On the familiar/random evaluation, a confidence-routed RGB-to-four-band
-configuration with a 5\% routing rate achieves 99.12\% mean accuracy at
-23.5\% of the always-13-band estimated PU cost (15.885 versus 67.708 PU per
-1,000 patches). Routing the same 5\% of patches to the 13-band model instead
-gives 99.28\% mean accuracy, equal to always using all 13 bands, at 26.9\% of
-the always-13-band PU cost. On this split, the learned rules never
-significantly outperform confidence routing: paired bootstrap differences
-between learned and confidence routing lie between $-0.07$ and $+0.03$
-percentage points. These are tested operating points, not evidence that the
-strategy meets the same reliability target in a new region.
+\subsection{Data}
+We use the EuroSAT all-bands release~\cite{helber2019eurosat}: 27{,}000 Sentinel-2 Level-1C patches of $64 \times 64$ pixels at 10\,m, labelled with 10 land-cover classes. The GeoTIFF files store band B8A last; we reorder bands to the order expected by the pretrained weights (B01--B08, B8A, B09--B12). RGB (B04, B03, B02) and four-band (RGB + B08) inputs are cut from the same files, so all configurations see identical patches.
 
-The paired test-set comparisons quantify the band benefit. Across three
-training seeds, 13-band inputs improve mean accuracy by 0.72 percentage points
-over RGB on the random split and by 2.07 percentage points on the west-to-east
-split. Relative to 4-band inputs, the gains are 0.17 and 0.74 percentage points,
-respectively. The exact seed ranges and paired counts are reproduced by
-\texttt{scripts/analyze\_band\_decisions.py}.
+\subsection{Splits}
+The \emph{random} split is stratified 70/15/15 (seed 42). The \emph{west--east} split sorts each class by patch longitude and assigns the western 70\% to training, the next 15\% to validation and the eastern 15\% to testing; class proportions are therefore identical across splits. Training patches have a mean longitude of 4.1$^\circ$E and test patches 24.4$^\circ$E, about 1{,}400\,km apart.
+
+\subsection{Models and training}
+All classifiers are ResNet-18 networks~\cite{he2016deep} initialized from the SSL4EO-S12 MoCo weights for 13-band Sentinel-2 data distributed with TorchGeo~\cite{wang2023ssl4eo,stewart2025torchgeo}. For $k < 13$ bands, we keep the first-layer filters of the selected bands, scaled by $13/k$. All layers are fine-tuned for 10 epochs with AdamW~\cite{loshchilov2019adamw} (learning rate $10^{-4}$, weight decay $10^{-4}$), a cosine schedule, batch size 64, label smoothing 0.1~\cite{szegedy2016rethinking}, random flips and 90$^\circ$ rotations, and mixed precision. Reflectances are divided by 10{,}000 and patches resized to $224 \times 224$ pixels. The epoch with the highest validation accuracy is kept. Each of the 3 band sets $\times$ 2 splits is trained with seeds 42, 43 and 44 (18 models) on an NVIDIA T4 GPU.
+
+\subsection{Routing rules}
+We compare: \emph{random} routing (mean of 200 permutations); \emph{confidence}, routing the lowest maximum softmax probabilities (margin and entropy behaved similarly); \emph{class prior}, routing RGB-predicted classes in order of their validation error rate; \emph{learned (Diff-01)}, a class-balanced logistic regression predicting $\Delta = 1$ from 32 RGB-output features (sorted and raw probabilities, entropy, margin, one-hot predicted class); \emph{learned (Diff-Prob)}, a gradient-boosted regression of $p_M(y) - p_R(y)$ on the same features; and an \emph{oracle} that routes images with $\Delta = 1$ first. All rules are fitted on the validation split and evaluated on the test split, at $r \in \{0.05, 0.10, 0.20, 0.30\}$, for second stages with 4 and 13 bands.
+
+\textit{Robustness.} On the west--east split, validation patches lie between the training and test regions. To test whether the learned rule depends on this, we refit Diff-01 on three subsets of the validation split, each taken within every class: the western half (farthest from the test region), the eastern half (closest to it), and a random half (20 draws), which controls for the smaller fitting set.
+
+\subsection{Costs and statistics}
+Data cost follows the Copernicus Sentinel Hub processing-unit definition, proportional to the number of requested bands~\cite{cdse2025pu}, giving Eq.~\eqref{eq:cost}. Computation is counted as multiply--accumulate operations (MACs); latency is measured on a laptop CPU (Intel Core, 12th generation) over three rounds in rotated order. Band sets are compared with exact McNemar tests~\cite{mcnemar1947} on paired test predictions, per seed. Routing rules are compared with confidence routing by paired bootstrap (2{,}000 resamples of test images, averaged over seeds)~\cite{efron1979bootstrap}.
+
+% ---------------------------------------------------------------- V
+\section{Results}
+
+\subsection{Effect of additional bands}
+
+\input{generated/table_accuracy}
+
+Table~\ref{tab:accuracy} reports accuracy for each band set. On the random split, 13 bands add 0.72\pp{} over RGB; on the west--east split, they add 2.06\pp. All configurations lose accuracy on unseen regions, RGB the most ($-3.84$\pp{} against $-2.50$\pp{} for 13 bands). Both 13-band and four-band models differ significantly from RGB in every seed and on both splits (McNemar, $p < 0.02$; Table~\ref{tab:mcnemar}). The difference between 13 and four bands is not significant on the random split in any seed. A single near-infrared band thus provides 76\% of the 13-band gain on the random split and 64\% on the west--east split.
+
+\input{generated/table_mcnemar}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.82\textwidth]{figures/fig2_per_class_recall.png}
-\caption{Per-class recall by band configuration and split.}
-\label{fig:recall}
+\includegraphics[width=0.92\textwidth]{figures/fig2_per_class_recall.png}
+\caption{Per-class test recall by band set, mean over three seeds. Additional bands mainly help vegetation and water classes; in unseen regions, Pasture remains near 81\% for every band set.}
+\label{fig:perclass}
 \end{figure*}
 
-\begin{table*}[t]
-\centering
-\caption{Representative routing operating points.}
-\label{tab:routing}
-\small
-\begin{tabular}{lrrr}
-\toprule
-Split / pipeline & Rate (\%) & Accuracy (\%) & PU (\%) \\
-\midrule
-Random / RGB-only & 0 & 98.56 & 23.1 \\
-Random / 4-band confidence & 5 & 99.12 & 23.5 \\
-Random / 4-band confidence & 10 & 99.12 & 23.8 \\
-West-to-east / RGB-only & 0 & 94.72 & 23.1 \\
-West-to-east / 4-band learned & 5 & 95.74 & 23.5 \\
-West-to-east / 13-band learned & 10 & 96.81 & 30.8 \\
-West-to-east / 13-band learned & 20 & 97.17 & 38.5 \\
-\bottomrule
-\end{tabular}
-\end{table*}
+Gains concentrate in vegetation and water classes (Fig.~\ref{fig:perclass}). On the west--east split, PermanentCrop recall rises from 82.4\% (RGB) to 95.8\% (four bands), AnnualCrop from 95.6\% to 98.7\% and River from 95.1\% to 97.9\% (13 bands). Pasture stays between 80.8\% and 81.7\% for every band set: its errors under regional shift are not resolved by spectral information. Additional bands are not uniformly beneficial: four-band HerbaceousVegetation recall on the west--east split (90.6\%) is lower than RGB (93.0\%), while 13 bands reach 96.1\%.
 
-The familiar 5\% confidence-routed four-band result provides a concrete
-low-cost operating point. In the west-to-east case, the learned Diff-01 rule
-significantly outperforms confidence routing to 13 bands at every tested rate
-($+0.22$ to $+0.36$ percentage points, paired bootstrap 95\% intervals
-excluding zero). A learned route to 13 bands at 10\% reaches approximately the
-13-band baseline accuracy at 30.8\% of its analytical PU cost, while 20\%
-routing reaches 97.17\% mean accuracy. The learned west-to-east rows in
-Table~\ref{tab:routing} use a rule fitted on the full validation set, which
-includes patches close to the test region. The routing and robustness result
-files provide additional configurations and operating points.
+The two models also make partly different errors. On the west--east split, an average of 53 test images are classified correctly by RGB and incorrectly by the 13-band model, against 137 in the opposite direction; on the random split, 12 against 42.
 
-The robustness check shows that this advantage depends on where the rule's
-fitting data come from. When Diff-01 is refitted only on the western half of
-the validation patches, farthest from the test region, its advantage over
-confidence routing to 13 bands is no longer significant at any rate ($+0.00$ to
-$+0.13$ percentage points, all intervals including zero), and its AUROC for
-identifying patches that gain from the extra bands falls to 0.890, below
-confidence routing (0.920). Refitted on the eastern half, the advantage
-remains significant at every rate ($+0.22$ to $+0.36$ percentage points). Rules
-fitted on random halves of the same size, averaged over 20 draws, stay close
-to the full rule (96.78\% versus 96.81\% at a 10\% rate), so the drop is not
-explained by the smaller fitting set alone. The 96.81\% and 97.17\% operating
-points should therefore not be expected in a region with no fitting data near
-it; there, confidence routing is the safer choice.
+\subsection{Costs}
+
+\input{generated/table_cost}
+
+Table~\ref{tab:cost} separates the costs. Data and storage scale with the number of bands: 13 bands cost 4.3$\times$ RGB. Computation grows by only 1.22$\times$, because only the first convolution depends on the number of input bands, and CPU latency differences were smaller than run-to-run variability. The case for requesting fewer bands therefore rests on data cost, not on computation. Because the RGB model always runs, an RGB-first pipeline with a 13-band second stage saves computation only for $r < 18\%$, whereas its data cost, Eq.~\eqref{eq:cost}, stays below that of a 13-band request for every $r < 1$.
+
+\subsection{Routing}
+
+\input{generated/table_routing}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.82\textwidth]{figures/fig3_accuracy_vs_cost.png}
-\caption{Accuracy versus analytical data cost.}
+\includegraphics[width=0.92\textwidth]{figures/fig3_accuracy_vs_cost.png}
+\caption{Test accuracy against data cost for RGB-first pipelines with a 13-band second stage (mean over three seeds). Points mark single-stage four-band and 13-band classifiers.}
 \label{fig:cost}
 \end{figure*}
 
-\subsection{Cost Dimensions}
-The analytical data-cost estimate rises from 15.625 PU per 1,000 patches for
-RGB to 20.833 for four bands and 67.708 for 13 bands. Separately, the model
-estimates in the committed cost results are 1.814, 1.853, and 2.207 GMAC per
-image, respectively; uint16 storage is 24,576, 32,768, and 106,496 bytes per
-patch. The additional dimensions make different trade-offs visible, but are
-not combined into a single optimized score. Integration effort has not been
-quantified.
+Table~\ref{tab:routing} and Fig.~\ref{fig:cost} show the routing results. On the random split, routing the 5\% least confident images matches the 13-band classifier (99.28\%) at 27\% of its data cost. Neither learned rule improves on confidence: all differences are within $\pm 0.08$\pp, and the only significant one (Diff-01 with a four-band second stage at 20\%) favours confidence. Confidence also ranks the images that benefit slightly better: its AUROC for predicting $\Delta = 1$ is 0.971, against 0.952 for the learned rule.
 
+On the west--east split, confidence-based routing is less effective (AUROC 0.920), and the Diff-01 rule is significantly better at every budget: +0.22\pp{} at 5\%, +0.36\pp{} at 10\% and +0.28\pp{} at 20\% (95\% CIs [0.05, 0.41], [0.18, 0.55] and [0.12, 0.45]). The same holds with a four-band second stage at 5\%, 10\% and 30\%. The Diff-Prob rule is not significantly different from confidence at any budget on either split. At 10\% routing, the Diff-01 pipeline already matches the 13-band classifier (96.81\% vs.\ 96.78\%) at 31\% of the data cost; at 20\% it exceeds it (97.17\%) at 38\%. Class-prior routing is significantly worse than confidence on both splits. The oracle shows that substantial headroom remains (99.59\% and 98.09\%).
+
+\subsection{Robustness of learned routing}
+\label{sec:robust}
+
+\input{generated/table_robustness}
+
+Table~\ref{tab:robust} shows that the learned rule's advantage on the west--east split depends on where its fitting data come from. Refitted on a random half of the validation patches, it performs like the full rule, so the smaller fitting set is not the cause. Refitted on the western half, farthest from the test region, its gain over confidence shrinks to +0.12, +0.12 and 0.00\pp{} at 5, 10 and 20\% routing, and is not significant at any budget (also +0.13\pp{} at 30\%). Its ranking of routing candidates falls below confidence (AUROC 0.890 vs.\ 0.920). Refitted on the eastern half, closest to the test region, it is significantly better than confidence at every budget (+0.22 to +0.36\pp). With a four-band second stage the pattern is the same, except for a small significant gain of the western-half rule at 5\% routing (+0.21\pp).
+
+\subsection{Decision rule}
+For each region type (random split as familiar, west--east as unseen), we characterize 19 configurations---three single-stage band sets and 16 RGB-first pipelines (4- or 13-band second stage, confidence or Diff-01 routing, $r \in \{5, 10, 20, 30\}\%$)---by their data cost and per-class recall in the worst of the three seeds. Given a set of classes and recall targets, the rule returns the cheapest configuration meeting all targets, or reports the best achievable recall for each class that falls short. Table~\ref{tab:decision} lists recommendations for typical projects. Configurations that use learned routing in unseen regions assume a fitting set from near the target region (Section~V-\ref{sec:robust}); without one, confidence routing should be used.
+
+\input{generated/table_decision}
+
+% ---------------------------------------------------------------- VI
 \section{Discussion}
-The results support a conditional rather than universal interpretation of
-additional spectral bands. In these experiments, the 13-band model has the
-highest average classification scores, while RGB has the lowest analytical
-processing-unit estimate. Adaptive routing offers an intermediate operating
-point on the familiar split. However, the west-to-east class-wise recall
-constraint rules out every tested candidate at the specified 95\% threshold.
-The right choice therefore depends on which reliability requirements are
-non-negotiable and which cost dimensions have actually been measured.
 
-The distinction between the proposed framework and the current implementation
-is important. The executable recommendation rule applies recall and optional
-accuracy gates and minimizes PU. It does not assign trade-off weights to PU,
-GMAC, storage, and integration, nor does it quantify the latter. The reported
-figures should not be presented as an experimentally validated multi-cost
-optimization system.
+\textit{When confidence suffices.} In familiar regions, RGB confidence is close to a sufficient statistic for the value of extra bands. The 13-band classifier is uniformly accurate there, so the first term of Eq.~\eqref{eq:optimal} is nearly constant and the optimal rule reduces to thresholding RGB confidence. This matches the generalist setting of Jitkrittum et al.~\cite{jitkrittum2023cascade}. In unseen regions, RGB confidence is miscalibrated and the learned rule partly corrects for this, consistent with their observation that post-hoc rules help under distribution shift. The robustness analysis qualifies this: the correction is learned only from patches that resemble the target region. Fitted on patches near the training region, the rule ranks routing candidates worse than confidence (AUROC 0.890 vs.\ 0.920). In practice, a learned rule pays off only if a small labelled set from the target area is available; otherwise confidence is the safer default.
 
-Several limitations bound the evidence. The west-to-east split is constructed
-within EuroSAT and remains an internal proxy for geographic shift. Performance
-on it is not external geographic validation. The benchmark uses three seeds;
-the standard deviations are descriptive across-seed variation, not
-confidence intervals. The feasibility table applies constraints to
-worst-seed metrics measured on benchmark test splits, making its
-recommendation an in-sample, benchmark-specific diagnostic rather than an
-unbiased deployment estimate. Operational selection should use validation
-data and preserve an untouched test set. PU is estimated analytically rather
-than measured from live requests. GMAC and storage are estimates for these
-model configurations, and local CPU timing should not be generalized to
-other hardware or deployment conditions. No quantified integration-effort
-data are available.
+\textit{Near-infrared carries most of the benefit.} Four-band models recover most of the 13-band gain at less than a third of its data cost. Projects that cannot afford 13 bands should request near-infrared before any other band.
 
+\textit{More bands cannot fix every error.} Pasture errors in unseen regions persist with every band set and are reduced only partially by the oracle. Such errors call for training data from the target region rather than additional spectral input. The decision rule makes this explicit by reporting such targets as not achievable.
+
+\textit{Combining models exceeds either one.} Because RGB and multispectral models make partly different errors, RGB-first pipelines can exceed the multispectral model alone. The gap to the oracle suggests that better routing scores could recover further accuracy.
+
+% ---------------------------------------------------------------- VII
 \section{Limitations}
-The case study uses one nearly saturated EuroSAT benchmark with ten classes
-and may not transfer to harder tasks or independent regions. The west-to-east
-split conflates spatial, landscape, and seasonal variation. Routing
-differences are consistent across seeds but small in absolute test-image
-counts. Routing budgets are imposed by ranking test-set scores, not by a fixed
-validation-calibrated threshold; the resulting curves are not
-deployment-calibrated. PU values are analytical rather than measured live
-tariffs. The number of target-region labels needed to stabilize a learned
-routing rule remains open.
 
-The additional-spectral-band conclusion is currently validated for the
-committed ResNet-18 architecture under a matched TorchGeo/SSL4EO-S12
-fine-tuning recipe. It should not be generalized to EfficientNet, MobileNet,
-or ResNet-50 until those runs are completed. The repository provides
-\texttt{scripts/multimodel\_benchmark.py} for that fair four-architecture,
-three-band-set, two-split, three-seed protocol; it does not fabricate
-multi-model results without prediction and log files.
+Results are obtained on a single, nearly saturated dataset with 10 classes in Europe, and may not transfer to harder tasks, other regions or Level-2A products, which lack band B10. Routing differences between rules correspond to 9--15 test images; they are consistent across seeds and budgets, but small in absolute terms. Routing budgets are imposed by ranking the test images' scores; a deployed system would fix a threshold on validation data, and its realized routing rate could differ under shift. The decision rule's feasibility checks use worst-seed test-set results, so its recommendations describe these splits rather than providing unbiased estimates for choosing a deployed configuration. Data costs are derived from a published tariff rather than measured in a deployed two-stage pipeline. The west--east split conflates climatic, landscape and seasonal differences. The advantage of learned routing depends on validation patches located between the training and test regions (Section~V-\ref{sec:robust}); the western validation half also contains fewer correctable RGB errors, so distance to the target and the number of useful training examples cannot be fully separated, and the number of labelled target-region images the rule needs remains open. Finally, with 48 routing comparisons some significant results could arise by chance, although the Diff-01 advantage on the west--east split holds at every budget.
 
-\section{Conclusions}
-Additional Sentinel-2 bands improve mean accuracy in this EuroSAT case study,
-but their incremental value is conditional on the project's reliability
-requirements and operational constraints. A reliability-first workflow
-should rule out configurations that fail predeclared performance or
-robustness targets, then compare feasible candidates across measured cost
-dimensions. Any single-score recommendation requires declared weights and
-sensitivity analysis.
+% ---------------------------------------------------------------- VIII
+\section{Conclusion}
 
-Three findings stand out in the case study. First, most of the accuracy
-gain from additional bands is already obtained by adding the near-infrared
-band; the 13-band model is not significantly better than the four-band model
-on the random split. Second, on familiar data, confidence routing that
-requests extra bands for only 5\% of patches matches the always-13-band
-accuracy at about a quarter of its estimated data cost, and learned routing
-rules do not improve on it. Third, under the west-to-east shift, a learned
-routing rule helps only when it is fitted on data close to the target region;
-without such data, confidence routing is the safer default.
-
-The repository demonstrates only a narrower version of this workflow:
-class-wise recall and optional accuracy constraints followed by minimization
-of analytical PU. Under the current all-class west-to-east 95\% worst-seed
-recall target, no tested model qualifies. Further work should test independent
-geographic data, measure live data-access costs and integration effort,
-estimate how many labelled target-region patches a learned routing rule
-needs, and evaluate whether recommendations remain stable as additional cost dimensions
-and declared weights are introduced.
+Requesting all Sentinel-2 bands for every image is rarely necessary. On EuroSAT, an RGB-first pipeline that requests the missing bands for 5--20\% of images matches or exceeds a 13-band classifier at 27--38\% of its data cost. RGB confidence is a sufficient routing signal in familiar regions; in unseen regions, a learned deferral rule is significantly better, provided it is fitted on labelled images from near the target region. Future work will quantify how many labelled target-region images a learned rule needs, and extend the analysis to other architectures, larger and more diverse datasets, per-band acquisition decisions, and routing rules with guaranteed accuracy under spatial shift.
 
 \section*{Data and Code Availability}
-The repository provides the notebook workflows, committed result CSVs,
-figures, and recommendation scripts needed to inspect and reproduce the
-reported summaries. The trained weights of all 18 models (three band sets,
-two splits, three seeds) are publicly available on Hugging Face at
-\url{https://huggingface.co/alexiaherlea/eurosat-band-benchmark}.
+\noindent Code, splits, per-image predictions and all results: \url{https://github.com/airam-18/Dream-Shield-Duo}. Trained models: \url{https://huggingface.co/alexiaherlea/eurosat-band-benchmark}.
 
-\section*{Acknowledgments}
-No acknowledgments are included.
-
-\bibliographystyle{IEEEtran}
+% ---------------------------------------------------------------- references
+\balance
+\footnotesize
+\bibliographystyle{ieeetr}
 \bibliography{references}
+
 \end{document}
